@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - ConsoleCRM</title>
+    <link rel="icon" type="image/png" href="~/images/favicon.png" />
+    <link rel="stylesheet" href="~/css/tachyons.min.css" />
+    <link rel="stylesheet" href="~/css/main.css" />
+</head>
+
+<body class="bg-app txt">
+    <partial name="_SvgPartial" />
+    <nav class="flex justify-between items-center bg-primary white ph3 ph4-ns pv3 shadow-2 w-100 mb4">
+    
+        <a class="link white-90 flex items-center dim smooth-dim" href="/">
+            <img src="~/images/logo.png" alt="ConsoleCRM Logo" class="h2 w-auto" />
+        </a>
+
+        <div class="flex items-center">
+            <a class="link white-90 f6 f5-ns dib mr3 mr4-ns dim smooth-dim" href="/">Dashboard</a>
+            <a class="link white-90 f6 f5-ns dib mr3 mr4-ns dim smooth-dim" href="/tickets">Tickets</a>
+            
+            @if (User.IsInRole("Manager") || User.IsInRole("Admin"))
+            {
+                <a class="link white-90 f6 f5-ns dib mr3 mr4-ns dim smooth-dim" href="/invoices">Invoices</a>
+                <a class="link white-90 f6 f5-ns dib mr3 mr4-ns dim smooth-dim" href="/customers">Customers</a>
+                <a class="link white-90 f6 f5-ns dib mr3 mr4-ns dim smooth-dim" href="/inventory">Inventory</a>
+            }
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="link gold f6 f5-ns dib mr3 mr4-ns dim smooth-dim" href="/admin/settings">Settings</a>
+            }
+
+            <form method="post" asp-page="/Authentication/logout" class="ma0 pa0">
+                <button type="submit"
+                        class="flex items-center f6 b br2 ba ph3 pv2 bg-accent white-90 b--transparent pointer dim smooth-dim">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-power"></use>
+                    </svg>
+                    Log Out
+                </button>
+            </form>
+        </div>
+    </nav>
+    
+    <main class="mw8 center w-100">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="pa3 mb4 mw7 center bg-light-green dark-green br2 ba b--green shadow-4">
+                <span class="b">Success:</span> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="pa3 mb4 mw7 center bg-washed-red dark-red br2 ba b--dark-red shadow-4">
+                <span class="b">Error:</span> @TempData["ErrorMessage"]
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

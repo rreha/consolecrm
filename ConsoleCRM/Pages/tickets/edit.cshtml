@@ -1,0 +1,179 @@
+@page
+@model ConsoleCRM.Pages.tickets.EditModel
+@{
+    ViewData["Title"] = "Edit Ticket";
+    bool isManager = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<div class="pa4">
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Edit Ticket #@Model.TicketInfo.Id.ToString("D4")</h1>
+        <div class="flex items-center">
+            <a href="/tickets" class="f6 link dim br2 ph3 pv2 mr2 inline-flex items-center white bg-accent shadow-4">
+                <svg class="w1 h1 mr2">
+                    <use href="#icon-back"></use>
+                </svg>
+                Cancel
+            </a>
+            
+            @if (isManager)
+            {
+                <form method="post" asp-page-handler="Delete" class="ma0">
+                    <input type="hidden" asp-for="Input.Id" />
+                    <button type="submit"
+                            onclick="if(!confirm('Are you sure you want to permanently delete this ticket? This action cannot be undone.')) { this.blur(); return false; } return true;"
+                            class="f6 bn input-reset dim br2 ph3 pv2 inline-flex items-center white bg-dark-red shadow-4 pointer ml2">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-delete"></use>
+                        </svg>
+                        Delete
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="bg-near-white pa3 br3 mb4 ba b--black-10 flex flex-wrap items-center">
+        <div class="mr5 mb2 mb0-ns">
+            <span class="f7 b ttu gray db mb1">Customer</span>
+            <span class="txt b">@Model.TicketInfo.Customer?.Name @Model.TicketInfo.Customer?.Surname</span>
+        </div>
+        <div>
+            <span class="f7 b ttu gray db mb1">Device</span>
+            <span class="txt b">@Model.TicketInfo.Device?.Platform?.Name (@Model.TicketInfo.Device?.Category)</span>
+        </div>
+    </div>
+
+    <div class="bg-white pa4 pa5-l br3 shadow-4 w-100">
+        <form method="post" enctype="multipart/form-data" id="ticketForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Input.Id" />
+            
+            <div class="flex flex-wrap nl3 nr3 mb4">
+                
+                <div class="w-100 w-40-l ph3 mb4 mb0-l">
+                    <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Workflow</h2>
+                    
+                    <div class="mb4">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Status">Ticket Status <span class="dark-red">*</span></label>
+                        <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="Input.Status" asp-items="Html.GetEnumSelectList<ConsoleCRM.Models.TicketStatus>()">
+                        </select>
+                        <span asp-validation-for="Input.Status" class="dark-red f7 db mt1"></span>
+                    </div>
+
+                    <div class="mb4">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.AssignedTechId"></label>
+                        
+                        @if (isManager)
+                        {
+                            <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="Input.AssignedTechId" asp-items="Model.EmployeeOptions">
+                                <option value="">Unassigned</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <select class="drop-down pa2 input-reset ba b--black-10 bg-near-white gray w-100 br2 cursor-not-allowed" asp-for="Input.AssignedTechId" asp-items="Model.EmployeeOptions" disabled>
+                                <option value="">Unassigned</option>
+                            </select>
+                            <input type="hidden" asp-for="Input.AssignedTechId" />
+                        }
+                        <span asp-validation-for="Input.AssignedTechId" class="dark-red f7 db mt1"></span>
+                    </div>
+                </div>
+
+                <div class="w-100 w-60-l ph3">
+                    <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Details</h2>
+                    
+                    <div class="mb4">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.IssueDescription">Customer Complaint <span class="dark-red">*</span></label>
+                        
+                        @if (isManager)
+                        {
+                            <textarea class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" rows="3" asp-for="Input.IssueDescription"></textarea>
+                        }
+                        else
+                        {
+                            <textarea class="pa2 input-reset ba b--black-10 bg-near-white gray w-100 br2 cursor-not-allowed" rows="3" asp-for="Input.IssueDescription" readonly></textarea>
+                        }
+                        <span asp-validation-for="Input.IssueDescription" class="dark-red f7 db mt1"></span>
+                    </div>
+
+                    <div class="mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.TechnicianNotes"></label>
+                        <p class="f7 gray mb2 mt0">Use this space for internal diagnosis notes, required parts, or repair updates.</p>
+                        <textarea class="pa3 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" rows="6" asp-for="Input.TechnicianNotes" placeholder="Enter notes here"></textarea>
+                        <span asp-validation-for="Input.TechnicianNotes" class="dark-red f7 db mt1"></span>
+                    </div>
+
+                    <div class="mb3 p3 bg-near-white pa3 br3 ba b--black-10">
+                        <label class="db fw6 lh-copy f6 gray mb3">Device Pre-Repair Photos (Max 5)</label>
+                        
+                        @if (Model.TicketInfo.PreRepairPhotos != null && Model.TicketInfo.PreRepairPhotos.Any())
+                        {
+                            <div class="flex flex-wrap nl2 nr2 mb3">
+                                
+                                @foreach(var photo in Model.TicketInfo.PreRepairPhotos)
+                                {
+                                    <div class="w-50 w-33-ns ph2 mb3">
+                                        <div class="relative bg-white pa1 ba b--black-10 br2 shadow-4 h-100">
+                                            
+                                            <a href="@photo.ImagePath" target="_blank" class="db">
+                                                <img src="@photo.ImagePath" class="w-100 br1" style="height: 100px; object-fit: cover;" alt="Pre-repair photo" title="Click to view full size" />
+                                            </a>
+                                            
+                                            <button type="submit" 
+                                                    asp-page-handler="DeletePhoto"
+                                                    asp-route-photoId="@photo.Id"
+                                                    asp-route-ticketId="@Model.TicketInfo.Id"
+                                                    formnovalidate
+                                                    class="absolute top-0 right-0 ma1 z-1 bn bg-transparent pointer dark-red dim pa1" 
+                                                    style="width:24px; height:24px; display:flex; align-items:center; justify-content:center;" 
+                                                    title="Delete photo" 
+                                                    onclick="return confirm('Are you sure you want to delete this photo?');">
+                                                <svg class="w1 h1" fill="currentColor" viewBox="0 0 24 24">
+                                                    <use href="#icon-delete"></use>
+                                                </svg>
+                                            </button>
+                                            
+                                        </div>
+                                    </div>
+                                }
+                                
+                            </div> <p class="f7 gray mt0 mb3 i">Currently attached photos: @Model.TicketInfo.PreRepairPhotos.Count / 5</p>
+                        }
+
+                        @if (Model.TicketInfo.PreRepairPhotos?.Count < 5)
+                        {
+                            <input type="file" asp-for="Input.PreRepairPhotoUploads" multiple 
+                            class="pv1 lh-copy input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors cursor-pointer" 
+                            style="line-height: 1.5;"
+                            accept="image/jpeg, image/png, image/webp, image/gif" />
+                            <span asp-validation-for="Input.PreRepairPhotoUploads" class="dark-red f7 db mt1"></span>
+                            <p class="f7 gray mb0 mt2">Hold CTRL (or CMD on Mac) to select multiple images at once.</p>
+                        }
+                        else
+                        {
+                            <div class="pa2 bg-washed-yellow dark-goldenrod br2 ba b--gold f7 tc b">
+                                Maximum photo limit (5) reached.
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt4 pt4 bt b--black-10 flex justify-end items-center">
+                <button type="submit" class="w-100 w-auto-ns b ph5 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim smooth-dim shadow-4 flex justify-center items-center">
+                    <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <use href="#icon-save"></use>
+                    </svg>
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

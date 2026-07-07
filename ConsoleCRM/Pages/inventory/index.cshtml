@@ -1,0 +1,172 @@
+@page
+@model ConsoleCRM.Pages.inventory.IndexModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+
+<div class="pa4">
+    
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Inventory</h1>
+        <a href="/inventory/create"
+               class="f5 link dim smooth-dim br2 ph3 pv2 mt3 mt0-ns inline-flex items-center white bg-primary shadow-4">
+            <svg class="w1 h1 mr2">
+                <use href="#icon-add"></use>
+            </svg>
+            New Item
+        </a>
+    </div>
+
+    <div class="pr3 pb4 br3">
+        <form asp-page="./index" method="get" class="flex flex-wrap">
+            
+            <input type="text" name="SearchString" value="@Model.SearchString" 
+                   placeholder="Search by SKU, Part Name, or Platform..." 
+                   class="pa2 ba b--black-20 br2 mr3 f6 w-100 mw6 truncate mb2 mb0-ns outline-0 focus-b--primary" />
+            
+            <div class="flex">
+                <button type="submit" class="f6 link dim br2 ph3 pv2 white bg-secondary bn pointer inline-flex items-center mr2">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-search"></use>
+                    </svg>
+                    Search
+                </button>
+                
+                @if (!string.IsNullOrEmpty(Model.SearchString))
+                {
+                    <a asp-page="./index" class="f6 link dim br2 ph3 pv2 gray bg-near-white ba b--black-10 inline-flex items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-erase"></use>
+                        </svg>
+                        Clear
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-auto bg-white br3 shadow-4">
+        <table class="f6 w-100 center" cellspacing="0">
+            <thead>
+                <tr class="bg-near-white tertiary">
+                    <th class="fw6 tl pa3 bb b--black-10">SKU</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Part Name</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Platform</th>
+                    <th class="fw6 tc pa3 bb b--black-10">Stock</th>
+                    <th class="fw6 tr pa3 bb b--black-10">Cost</th>
+                    <th class="fw6 tr pa3 bb b--black-10">Retail</th>
+                    <th class="fw6 tr pa3 bb b--black-10">Action</th>
+                </tr>
+            </thead>
+            <tbody class="lh-copy">
+                
+                @if (!Model.InventoryItems.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="pa4 tc gray i">
+                            @(string.IsNullOrEmpty(Model.SearchString) ? "No inventory items found." : "No items match your search criteria.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.InventoryItems)
+                    {
+                        string stockBadgeClass = "bg-light-green dark-green";
+                        string stockText = item.QuantityInStock.ToString();
+
+                        if (item.QuantityInStock == 0)
+                        {
+                            stockBadgeClass = "bg-washed-red dark-red";
+                            stockText = "Out of Stock";
+                        }
+                        else if (item.QuantityInStock < 5)
+                        {
+                            stockBadgeClass = "bg-light-yellow dark-goldenrod";
+                            stockText = $"{item.QuantityInStock} (Low)";
+                        }
+
+                        <tr class="stripe-dark hover-bg-near-white transition-colors">
+                            <td class="pa3 bb b--black-10">
+                                <span class="f7 b br2 ph2 pv1 bg-light-gray dark-gray" style="font-family: monospace;">
+                                    @item.SKU
+                                </span>
+                            </td>
+                            <td class="pa3 bb b--black-10 b txt">
+                                @item.PartName
+                            </td>
+                            <td class="pa3 bb b--black-10 gray">
+                                @item.Platform?.Name
+                            </td>
+                            <td class="pa3 bb b--black-10 tc">
+                                <span class="f7 b br-pill ph2 pv1 @stockBadgeClass">
+                                    @stockText
+                                </span>
+                            </td>
+                            <td class="pa3 bb b--black-10 tr gray">
+                                @Model.CurrencySymbol@item.CostPrice.ToString("0.00")
+                            </td>
+                            <td class="pa3 bb b--black-10 tr b dark-green">
+                                @Model.CurrencySymbol@item.RetailPrice.ToString("0.00")
+                            </td>
+                            <td class="pa3 bb b--black-10 tr">
+                                <a href="/inventory/edit?id=@item.Id"
+                                       class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4 mr1">
+                                    <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <use href="#icon-edit"></use>
+                                    </svg>
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="mt4 flex justify-between items-center">
+            <div class="f6 gray b">
+                Page @Model.PageIndex of @Model.TotalPages
+            </div>
+            
+            <div class="flex">
+                
+                @if (!Model.HasPreviousPage)
+                {
+                    <span class="f6 br2 ph3 pv2 ba b--black-10 mr2 silver bg-near-white o-70" style="cursor: not-allowed;">
+                        Previous
+                    </span>
+                }
+                else
+                {
+                    <a asp-page="./index" 
+                       asp-route-pageIndex="@(Model.PageIndex - 1)" 
+                       asp-route-searchString="@Model.SearchString"
+                       class="f6 link dim br2 ph3 pv2 ba b--black-10 mr2 black hover-bg-near-white">
+                        Previous
+                    </a>
+                }
+                
+                @if (!Model.HasNextPage)
+                {
+                    <span class="f6 br2 ph3 pv2 ba b--black-10 silver bg-near-white o-70" style="cursor: not-allowed;">
+                        Next
+                    </span>
+                }
+                else
+                {
+                    <a asp-page="./Index" 
+                       asp-route-pageIndex="@(Model.PageIndex + 1)" 
+                       asp-route-searchString="@Model.SearchString"
+                       class="f6 link dim br2 ph3 pv2 ba b--black-10 black hover-bg-near-white">
+                        Next
+                    </a>
+                }
+                
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,161 @@
+@page
+@model ConsoleCRM.Pages.invoices.DetailsModel
+@{
+    ViewData["Title"] = "Invoice Receipt";
+    decimal balanceDue = Model.Invoice.TotalAmount - Model.Invoice.AmountPaid;
+    decimal subtotal = Model.Invoice.Items.Sum(i => i.LineTotal);
+    decimal appliedTax = Model.Invoice.TotalAmount - subtotal;
+}
+
+<div class="pa4 mw7 center sans-serif">
+    <div class="flex justify-between items-center mb4 print-hide">
+        <h1 class="f3 ma0 tertiary">Invoice #@Model.Invoice.Id.ToString("D4")</h1>
+        
+        <form method="post" class="flex items-center ma0">
+
+            <a href="/invoices"
+                   class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-accent shadow-4 mr2">
+                <svg class="w1 h1 mr2">
+                    <use href="#icon-back"></use>
+                </svg>
+                Cancel
+            </a>
+            
+            <button type="button" onclick="this.blur(); window.print();"
+                    class="f6 bn input-reset dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4 mr2 pointer">
+                <svg class="w1 h1 mr2">
+                    <use href="#icon-print"></use>
+                </svg>
+                Print
+            </button>
+            
+            @if (Model.Invoice.Status != ConsoleCRM.Models.InvoiceStatus.Paid)
+            {
+                <a href="/invoices/pay?id=@Model.Invoice.Id"
+                       class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-primary shadow-4 mr2">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-receipt"></use>
+                    </svg>
+                    Record Payment
+                </a>
+            }
+
+            <button type="submit" asp-page-handler="Delete" asp-route-id="@Model.Invoice.Id"
+                    onclick="if(!confirm('Are you sure you want to permanently delete this invoice? This action cannot be undone.')) { this.blur(); return false; } return true;"
+                    class="f6 bn input-reset dim br2 ph3 pv2 inline-flex items-center white bg-dark-red shadow-4 mr2 pointer">
+                <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <use href="#icon-delete"></use>
+                </svg>
+                Delete
+            </button>
+        </form>
+    </div>
+    <div id="printable-invoice" class="bg-white pa4 pa5-l br3 shadow-4">
+        
+        <div class="flex justify-between bb b--black-10 pb4 mb4">
+            <div>
+                <h2 class="f2 mt0 mb2 dark-blue">ConsoleCRM</h2>
+                <p class="ma0 gray f6">Official Repair Receipt</p>
+            </div>
+            <div class="tr">
+                <div class="f4 b mb2 @(balanceDue <= 0 ? "green" : "dark-red")">
+                    @Model.Invoice.Status.ToString().ToUpper()
+                </div>
+                <div class="gray f6">Date: @Model.Invoice.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</div>
+                <div class="gray f6">Ticket ID: #@Model.Invoice.TicketId.ToString("D4")</div>
+            </div>
+        </div>
+
+        <div class="flex justify-between mb5">
+            <div>
+                <h3 class="f6 ttu gray mb2 mt0">Billed To:</h3>
+                <div class="b txt f5">@Model.Invoice.Ticket?.Customer?.Name @Model.Invoice.Ticket?.Customer?.Surname
+                </div>
+                <div class="gray f6">@Model.Invoice.Ticket?.Customer?.PhoneNumber</div>
+            </div>
+            <div class="tr">
+                <h3 class="f6 ttu gray mb2 mt0">Device Info:</h3>
+                <div class="b txt f5">@Model.Invoice.Ticket?.Device?.Platform?.Name</div>
+                <div class="gray f6">@Model.Invoice.Ticket?.Device?.Category</div>
+            </div>
+        </div>
+
+        <table class="w-100 f6 mb5" cellspacing="0">
+            <thead>
+                <tr>
+                    <th class="tl pb2 bb b--black-20 gray ttu">Description</th>
+                    <th class="tc pb2 bb b--black-20 gray ttu">Qty</th>
+                    <th class="tr pb2 bb b--black-20 gray ttu">Unit</th>
+                    <th class="tr pb2 bb b--black-20 gray ttu">Line Total</th>
+                </tr>
+            </thead>
+            <tbody class="lh-copy">
+                @foreach (var item in Model.Invoice.Items)
+                {
+                    <tr>
+                        <td class="pv3 bb b--black-05 b txt">@item.Description</td>
+                        <td class="pv3 bb b--black-05 tc gray">@item.Quantity</td>
+                        <td class="pv3 bb b--black-05 tr gray">@Model.CurrencySymbol@item.UnitPrice.ToString("0.00")</td>
+                        <td class="pv3 bb b--black-05 tr b txt">@Model.CurrencySymbol@item.LineTotal.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="w-100 w-50-l ml-auto">
+            <div class="flex justify-between mb2 f5">
+                <span class="gray">Subtotal:</span>
+                <span class="b">@Model.CurrencySymbol@Model.Invoice.TotalAmount.ToString("0.00")</span>
+            </div>
+            <div class="flex justify-between mb3 f5 pb3 bb b--black-10">
+                <span class="gray">Amount Paid:</span>
+                <span class="b green">- @Model.CurrencySymbol@Model.Invoice.AmountPaid.ToString("0.00")</span>
+            </div>
+            <div class="flex justify-between f3 b dark-blue">
+                <span>Balance Due:</span>
+                <span class="@(balanceDue <= 0 ? "green" : "")">@Model.CurrencySymbol@balanceDue.ToString("0.00")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+        
+        #printable-invoice,
+        #printable-invoice * {
+            visibility: visible;
+        }
+        
+        #printable-invoice {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            background-color: white !important;
+        }
+
+        #printable-invoice * {
+            font-family: "Courier New", Courier, monospace !important;
+            color: #000000 !important;
+        }
+
+        #printable-invoice .b--black-10,
+        #printable-invoice .b--black-20,
+        #printable-invoice .b--black-05 {
+            border-color: #000000 !important;
+            border-style: solid !important;
+        }
+
+        .print-hide {
+            display: none !important;
+        }
+    }
+</style>

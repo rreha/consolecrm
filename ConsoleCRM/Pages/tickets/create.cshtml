@@ -1,0 +1,121 @@
+@page
+@model ConsoleCRM.Pages.tickets.CreateModel
+@{
+    ViewData["Title"] = "Create New Ticket";
+}
+
+<div class="pa4">
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">New Ticket</h1>
+        <a href="/tickets" class="f6 link dim br2 ph3 pv2 inline-flex items-center white bg-accent shadow-4">
+            <svg class="w1 h1 mr2">
+                <use href="#icon-back"></use>
+            </svg>
+            Cancel
+        </a>
+    </div>
+
+    <div class="bg-white pa4 pa5-l br3 shadow-4 w-100">
+        <form method="post">
+            
+            <div class="flex flex-wrap nl3 nr3 mb4">
+                
+                <div class="w-100 w-50-l ph3 mb4 mb0-l">
+                    <h2 class="f4 mb3 pb2 bb b--black-10 tertiary">1. Customer Information</h2>
+                    
+                    <div class="mb4 flex items-center">
+                        <label class="pointer mr4 flex items-center">
+                            <input type="radio" asp-for="Input.IsExistingCustomer" value="false" class="mr2 pointer customer-toggle">
+                            <span class="f6 fw6 tertiary">New Customer</span>
+                        </label>
+                        <label class="pointer flex items-center">
+                            <input type="radio" asp-for="Input.IsExistingCustomer" value="true" class="mr2 pointer customer-toggle">
+                            <span class="f6 fw6 tertiary">Existing Customer</span>
+                        </label>
+                    </div>
+                    
+                    <div id="existing-customer-fields" style="display: none;">
+                        <div class="w-100 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.ExistingCustomerId">Select Customer <span class="dark-red">*</span></label>
+                            <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="Input.ExistingCustomerId" asp-items="Model.CustomerOptions">
+                                <option value="">Select a Customer</option>
+                            </select>
+                            <span asp-validation-for="Input.ExistingCustomerId" class="dark-red f7 db mt1"></span>
+                        </div>
+                    </div>
+
+                    <div id="new-customer-fields" class="flex flex-wrap nl2 nr2">
+                        <div class="w-100 w-50-ns ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.CustomerName">First Name <span class="dark-red">*</span></label>
+                            <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="Input.CustomerName" placeholder="First">
+                            <span asp-validation-for="Input.CustomerName" class="dark-red f7 db mt1"></span>
+                        </div>
+                        <div class="w-100 w-50-ns ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.CustomerSurname"></label>
+                            <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="Input.CustomerSurname" placeholder="Last">
+                        </div>
+                        <div class="w-100 ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.PhoneNumber">Phone Number <span class="dark-red">*</span></label>
+                            <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" data-format="@Model.PhoneFormat" asp-for="Input.PhoneNumber" placeholder="0 (000)-0000">
+                            <span asp-validation-for="Input.PhoneNumber" class="dark-red f7 db mt1"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-100 w-50-l ph3">
+                    <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">2. Device Details</h2>
+                    <div class="flex flex-wrap nl2 nr2">
+                        <div class="w-100 w-50-ns ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.PlatformId">Platform <span class="dark-red">*</span></label>
+                            <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="Input.PlatformId" asp-items="Model.PlatformOptions">
+                                <option value="">Select a Platform</option>
+                            </select>
+                            <span asp-validation-for="Input.PlatformId" class="dark-red f7 db mt1"></span>
+                        </div>
+                        <div class="w-100 w-50-ns ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Category">Category <span class="dark-red">*</span></label>
+                            <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="Input.Category" asp-items="Html.GetEnumSelectList<ConsoleCRM.Models.DeviceCategory>()">
+                            </select>
+                        </div>
+                        <div class="w-100 ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.ModelNumber"></label>
+                            <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="Input.ModelNumber" placeholder="e.g. CFI-1015A">
+                        </div>
+                        <div class="w-100 w-50-ns ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Color"></label>
+                            <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="Input.Color" placeholder="e.g. White">
+                        </div>
+                        <div class="w-100 w-50-ns ph2 mb3">
+                            <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Passcode"></label>
+                            <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="Input.Passcode" placeholder="PIN/Pattern">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mb4">
+                <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">3. Repair Issue</h2>
+                <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.IssueDescription">Issue Description <span class="dark-red">*</span></label>
+                <textarea class="pa3 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" rows="5" asp-for="Input.IssueDescription" placeholder="Describe the customer's complaint in detail..."></textarea>
+                <span asp-validation-for="Input.IssueDescription" class="dark-red f7 db mt1"></span>
+            </div>
+
+            <div class="mt5 pt4 bt b--black-10 flex justify-end">
+                <button type="submit" class="w-100 w-auto-ns b ph5 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim smooth-dim shadow-4 inline-flex items-center">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-add"></use>
+                    </svg>
+                    Create Ticket
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/libphonenumber-js.min.js" asp-append-version="true"></script>
+    <script src="~/js/phone_mask.js" asp-append-version="true"></script>
+    <script src="~/js/customer_toggle.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "Name": "PlayStation 5",
+    "Manufacturer": "Sony"
+  },
+  {
+    "Name": "PlayStation 4",
+    "Manufacturer": "Sony"
+  },
+  {
+    "Name": "Xbox Series X",
+    "Manufacturer": "Microsoft"
+  },
+  {
+    "Name": "Xbox Series S",
+    "Manufacturer": "Microsoft"
+  },
+  {
+    "Name": "Xbox One X",
+    "Manufacturer": "Microsoft"
+  },
+  {
+    "Name": "Xbox One S",
+    "Manufacturer": "Microsoft"
+  },
+  {
+    "Name": "Xbox One",
+    "Manufacturer": "Microsoft"
+  },
+  {
+    "Name": "Nintendo Switch 2",
+    "Manufacturer": "Nintendo"
+  },
+  {
+    "Name": "Nintendo Switch",
+    "Manufacturer": "Nintendo"
+  },
+  {
+    "Name": "Steam Deck",
+    "Manufacturer": "Valve"
+  }
+]

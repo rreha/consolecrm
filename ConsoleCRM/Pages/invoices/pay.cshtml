@@ -1,0 +1,48 @@
+@page
+@model ConsoleCRM.Pages.invoices.PayModel
+@{
+    ViewData["Title"] = "Record Payment";
+}
+
+<div class="pa4 sans-serif mw6 center">
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Record Payment</h1>
+        <a href="/invoices" class="f6 link dim br2 ph3 pv2 inline-flex items-center white bg-accent shadow-4">
+            <svg class="w1 h1 mr2">
+                <use href="#icon-back"></use>
+            </svg>
+            Cancel
+        </a>
+    </div>
+
+    <div class="bg-white pa4 br3 shadow-4 w-100">
+        <form method="post">
+            <input type="hidden" asp-for="Input.Id" />
+
+            <div class="mb4">
+                <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Status">Invoice Status <span class="dark-red">*</span></label>
+                <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary w-100 br2 transition-colors" asp-for="Input.Status" asp-items="Html.GetEnumSelectList<ConsoleCRM.Models.InvoiceStatus>()"></select>
+            </div>
+
+            <div class="mb4">
+                <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.AmountPaid">Total Amount Paid (@Model.CurrencySymbol) <span class="dark-red">*</span></label>
+                <input type="number" step="0.01" min="0" class="pa3 input-reset ba b--black-20 hover-b--primary w-100 br2 f4 b dark-green transition-colors" asp-for="Input.AmountPaid">
+                <p class="f7 gray mt2 lh-copy">Enter the total amount the customer has paid so far. If this number equals the Grand Total, the invoice will automatically mark as PAID.</p>
+                <span asp-validation-for="Input.AmountPaid" class="dark-red f7 db mt1"></span>
+            </div>
+
+            <div class="mt4 pt3 bt b--black-10">
+            <button type="submit" class="w-100 b ph4 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim shadow-4 transition-colors flex justify-center items-center">
+                <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <use href="#icon-save"></use>
+                </svg>
+                Save Payment
+            </button>
+        </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

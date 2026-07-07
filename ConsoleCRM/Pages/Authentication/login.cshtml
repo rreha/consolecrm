@@ -1,0 +1,91 @@
+@page "/login"
+@model ConsoleCRM.Pages.Authentication.LoginModel
+@{
+  ViewData["Title"] = "Log In";
+  Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <partial name="_SvgPartial" />
+  <meta charset="utf-8" />
+  <title>@ViewData["Title"] - ConsoleCRM</title>
+  <link rel="icon" type="image/png" href="~/images/favicon.png" />
+  <link rel="stylesheet" href="~/css/tachyons.min.css" />
+  <link rel="stylesheet" href="~/css/main.css" />
+</head>
+
+<body class="bg-app txt sans-serif">
+  <main class="flex items-center justify-center min-vh-100 pa4">
+  
+    <div class="bg-white pa4 br3 shadow-2 measure w-100">
+    
+      <img src="~/images/logo.png" alt="Logo" class="w-100 br2 mb3 db" />
+
+      <form method="post">
+        <fieldset id="log_in" class="ba b--transparent ph0 mh0">
+          <legend class="f4 fw6 ph0 mh0 tc">Log In</legend>
+
+          <div asp-validation-summary="ModelOnly" class="ba b--dark-red bg-washed-red dark-red pa3 br2 mt3 f6 tc"></div>
+
+          <div class="mt4">
+            <label class="db fw6 lh-copy f6 mb1" asp-for="Input.Username">Username</label>
+    
+            <div class="relative">
+              <div class="absolute flex items-center h-100 pl2 gray">
+                <svg class="w1 h1">
+                  <use href="#icon-person"></use>
+                </svg>
+              </div>
+        
+              <input
+                class="pl4 pa2 input-reset ba b--black-20 bg-transparent hover-b--primary focus-b--primary w-100 br2"
+                type="text" asp-for="Input.Username">
+              </div>
+    
+              <span asp-validation-for="Input.Username" class="dark-red f6 db mt1"></span>
+            </div>
+
+            <div class="mv3">
+              <label class="db fw6 lh-copy f6 mb1" asp-for="Input.Password">Password</label>
+    
+              <div class="relative">
+                <div class="absolute flex items-center h-100 pl2 gray">
+                  <svg class="w1 h1">
+                    <use href="#icon-key"></use>
+                  </svg>
+                </div>
+        
+                <input
+                  class="b pl4 pa2 input-reset ba b--black-20 bg-transparent hover-b--primary focus-b--primary w-100 br2"
+                  type="password" asp-for="Input.Password">
+                </div>
+    
+                <span asp-validation-for="Input.Password" class="dark-red f6 db mt1"></span>
+              </div>
+
+              <label class="pa0 ma0 lh-copy f6 pointer">
+                <input type="checkbox" asp-for="Input.RememberMe" class="mr1"> Remember me
+                </label>
+              </fieldset>
+
+              <div class="mt4">
+                <input
+                class="b ph3 pv3 input-reset ba b--transparent bg-primary white pointer f6 dib w-100 br2 shadow-4 dim smooth-dim"
+                type="submit" value="Log In">
+              </div>
+
+              <div class="lh-copy mt4 tc">
+                <p class="f7 gray">&copy;2026 ConsoleCRM</p>
+              </div>
+            </form>
+
+          </div>
+        </main>
+      </body>
+
+      @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+      }

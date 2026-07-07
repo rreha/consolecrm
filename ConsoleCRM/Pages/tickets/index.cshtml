@@ -1,0 +1,181 @@
+@page
+@model ConsoleCRM.Pages.tickets.IndexModel
+@{
+    ViewData["Title"] = "Tickets";
+}
+
+<div class="pa4">
+    
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Tickets</h1>
+        <a href="/tickets/create"
+               class="f5 link dim smooth-dim br2 ph3 pv2 mt3 mt0-ns inline-flex items-center white bg-primary shadow-4">
+            <svg class="w1 h1 mr2">
+                <use href="#icon-add"></use>
+            </svg>
+            New Ticket
+        </a>
+    </div>
+
+    <div class="pr3 pb4 br3">
+        <form asp-page="./index" method="get" class="flex flex-wrap">
+            
+            <input type="text" name="SearchString" value="@Model.SearchString" 
+                   placeholder="Search by ID, Customer, Phone, or Device..." 
+                   class="pa2 ba b--black-20 br2 mr3 f6 w-100 mw6 truncate mb2 mb0-ns outline-0 focus-b--primary" />
+            
+            <div class="flex">
+                <button type="submit" class="f6 link dim br2 ph3 pv2 white bg-secondary bn pointer inline-flex items-center mr2">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-search"></use>
+                    </svg>
+                    Search
+                </button>
+                
+                @if (!string.IsNullOrEmpty(Model.SearchString))
+                {
+                    <a asp-page="./index" class="f6 link dim br2 ph3 pv2 gray bg-near-white ba b--black-10 inline-flex items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-erase"></use>
+                        </svg>
+                        Clear
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-auto bg-white br3 shadow-4">
+        <table class="f6 w-100 center" cellspacing="0">
+            <thead>
+                <tr class="bg-near-white tertiary">
+                    <th class="fw6 tl pa3 bb b--black-10">ID</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Date</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Customer</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Device</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Status</th>
+                    <th class="fw6 tc pa3 bb b--black-10">Action</th>
+                </tr>
+            </thead>
+            <tbody class="lh-copy">
+                
+                @if (!Model.Tickets.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="pa4 tc gray i">
+                            @(string.IsNullOrEmpty(Model.SearchString) ? "No active repair tickets found." : "No tickets match your search criteria.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Tickets)
+                    {
+                        string badgeClass = item.Status switch
+                        {
+                            ConsoleCRM.Models.TicketStatus.New => "bg-washed-blue dark-blue",
+                            ConsoleCRM.Models.TicketStatus.Diagnosing => "bg-light-pink dark-pink",
+                            ConsoleCRM.Models.TicketStatus.WaitingOnParts => "bg-washed-yellow dark-goldenrod",
+                            ConsoleCRM.Models.TicketStatus.Ready => "bg-washed-green dark-green",
+                            ConsoleCRM.Models.TicketStatus.Closed => "bg-moon-gray dark-gray",
+                            _ => "bg-light-gray dark-gray"
+                        };
+
+                        <tr class="stripe-dark hover-bg-near-white transition-colors">
+                            <td class="pa3 bb b--black-10">
+                                <span class="b tertiary">#@item.Id.ToString("D4")</span>
+                            </td>
+                            <td class="pa3 bb b--black-10 gray">
+                                @item.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                            </td>
+                            <td class="pa3 bb b--black-10">
+                                <span class="b txt db">@item.Customer?.Name @item.Customer?.Surname</span>
+                                <span class="f7 gray">@item.Customer?.PhoneNumber</span>
+                            </td>
+                            <td class="pa3 bb b--black-10">
+                                <span class="txt db">@item.Device?.Platform?.Name</span>
+                                <span class="f7 gray">@item.Device?.Category</span>
+                            </td>
+                            <td class="pa3 bb b--black-10">
+                                <span class="f7 b br-pill ph2 pv1 @badgeClass">
+                                    @item.Status.ToString()
+                                </span>
+                            </td>
+                            <td class="pa3 bb b--black-10 tc">
+    
+                                @{
+                                    bool isManager = User.IsInRole("Admin") || User.IsInRole("Manager");
+                                    bool isOwner = item.AssignedTechId == Model.CurrentUserId;
+                                }
+
+                                @if (isManager || isOwner)
+                                {
+                                    <a href="/tickets/edit?id=@item.Id"
+                                           class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4 mr1">
+                                        <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <use href="#icon-edit"></use>
+                                        </svg>
+                                        Edit
+                                    </a>
+                                }
+
+                                <a href="/tickets/details?id=@item.Id"
+                                       class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4">
+                                    <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <use href="#icon-eye"></use>
+                                    </svg>
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="mt4 flex justify-between items-center">
+            <div class="f6 gray b">
+                Page @Model.PageIndex of @Model.TotalPages
+            </div>
+            
+            <div class="flex">
+                
+                @if (!Model.HasPreviousPage)
+                {
+                    <span class="f6 br2 ph3 pv2 ba b--black-10 mr2 silver bg-near-white o-70" style="cursor: not-allowed;">
+                        Previous
+                    </span>
+                }
+                else
+                {
+                    <a asp-page="./Index" 
+                       asp-route-pageIndex="@(Model.PageIndex - 1)" 
+                       asp-route-searchString="@Model.SearchString"
+                       class="f6 link dim br2 ph3 pv2 ba b--black-10 mr2 black hover-bg-near-white">
+                        Previous
+                    </a>
+                }
+                
+                @if (!Model.HasNextPage)
+                {
+                    <span class="f6 br2 ph3 pv2 ba b--black-10 silver bg-near-white o-70" style="cursor: not-allowed;">
+                        Next
+                    </span>
+                }
+                else
+                {
+                    <a asp-page="./Index" 
+                       asp-route-pageIndex="@(Model.PageIndex + 1)" 
+                       asp-route-searchString="@Model.SearchString"
+                       class="f6 link dim br2 ph3 pv2 ba b--black-10 black hover-bg-near-white">
+                        Next
+                    </a>
+                }
+                
+            </div>
+        </div>
+    }
+</div>

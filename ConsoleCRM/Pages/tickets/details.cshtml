@@ -1,0 +1,136 @@
+@page
+@model ConsoleCRM.Pages.tickets.DetailsModel
+@{
+    ViewData["Title"] = "Ticket Details";
+    
+    string badgeClass = Model.Ticket.Status switch
+    {
+        ConsoleCRM.Models.TicketStatus.New => "bg-light-blue dark-blue",
+        ConsoleCRM.Models.TicketStatus.Diagnosing => "bg-light-yellow dark-goldenrod",
+        ConsoleCRM.Models.TicketStatus.WaitingOnParts => "bg-light-yellow dark-goldenrod",
+        ConsoleCRM.Models.TicketStatus.Ready => "bg-light-green green",
+        ConsoleCRM.Models.TicketStatus.Closed => "bg-light-green dark-green",
+        _ => "bg-light-gray dark-gray"
+    };
+}
+
+<div class="pa4">
+    <div class="flex flex-wrap justify-between items-center mb4">
+        <div>
+            <h1 class="f2 ma0 tertiary mb2">Ticket #@Model.Ticket.Id.ToString("D4")</h1>
+            <span class="f6 b br-pill ph3 pv1 @badgeClass dib">@Model.Ticket.Status.ToString()</span>
+            <span class="f6 gray ml3">Logged: @Model.Ticket.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy - h:mm tt")</span>
+        </div>
+        <div class="mt3 mt0-ns flex items-center">
+            <a href="/tickets" class="f6 link dim smooth-dim br2 ph4 pv2 mr2 inline-flex items-center dark-gray bg-light-gray shadow-4">
+                <svg class="w1 h1 mr2">
+                    <use href="#icon-back"></use>
+                </svg>
+                Back to List
+            </a>
+            <a href="/tickets/edit?id=@Model.Ticket.Id" class="f6 link dim smooth-dim br2 ph4 pv2 inline-flex items-center white bg-primary shadow-4">
+                <svg class="w1 h1 mr2">
+                    <use href="#icon-edit"></use>
+                </svg>
+                Edit Ticket
+            </a>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap nl3 nr3">
+        
+        <div class="w-100 w-40-l ph3 mb4">
+            <div class="bg-white pa4 br3 shadow-4 mb4">
+                <h3 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">Customer Information</h3>
+                <p class="ma0 mb2 b txt">@Model.Ticket.Customer?.Name @Model.Ticket.Customer?.Surname</p>
+                <p class="ma0 mb2 gray flex items-center"><svg class="w1 h1 mr2"><use href="#icon-phone"></use></svg> @Model.Ticket.Customer?.PhoneNumber</p>
+            </div>
+
+            <div class="bg-white pa4 br3 shadow-4 mb4">
+                <h3 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">Device Details</h3>
+                <div class="flex justify-between mb2">
+                    <span class="gray b">Platform:</span>
+                    <span class="txt b">@Model.Ticket.Device?.Platform?.Name</span>
+                </div>
+                <div class="flex justify-between mb2">
+                    <span class="gray b">Category:</span>
+                    <span class="txt">@Model.Ticket.Device?.Category</span>
+                </div>
+                <div class="flex justify-between mb2">
+                    <span class="gray b">Model No:</span>
+                    <span class="txt">@(string.IsNullOrEmpty(Model.Ticket.Device?.ModelNumber) ? "N/A" : Model.Ticket.Device?.ModelNumber)</span>
+                </div>
+                <div class="flex justify-between mb2">
+                    <span class="gray b">Color:</span>
+                    <span class="txt">@(string.IsNullOrEmpty(Model.Ticket.Device?.Color) ? "N/A" : Model.Ticket.Device?.Color)</span>
+                </div>
+                <div class="flex justify-between mt3 pt3 bt b--black-10">
+                    <span class="dark-red b">Passcode:</span>
+                    <span class="dark-red b" style="font-family: monospace;">
+                        @(string.IsNullOrEmpty(Model.Ticket.Device?.Passcode) ? "None" : Model.Ticket.Device?.Passcode)
+                    </span>
+                </div>
+            </div>
+
+            @if (Model.Ticket.PreRepairPhotos != null && Model.Ticket.PreRepairPhotos.Any())
+            {
+                <div class="bg-white pa4 br3 shadow-4">
+                    <h3 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">Pre-Repair Photos</h3>
+                    
+                    <div class="flex flex-wrap nl2 nr2">
+                        @foreach(var photo in Model.Ticket.PreRepairPhotos)
+                        {
+                            <div class="w-50 ph2 mb3">
+                                <a href="@photo.ImagePath" target="_blank" class="db bg-white pa1 ba b--black-10 br2 shadow-4 grow" title="Click to view full size">
+                                    <img src="@photo.ImagePath" class="w-100 br1" style="height: 120px; object-fit: cover;" alt="Device condition before repair" />
+                                </a>
+                            </div>
+                        }
+                    </div>
+                    <p class="f7 gray mt2 i mb0 tc">Click images to enlarge</p>
+                </div>
+            }
+        </div>
+
+        <div class="w-100 w-60-l ph3 mb4">
+            <div class="bg-white pa4 br3 shadow-4 h-100 flex flex-column">
+                <h3 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">Repair Information</h3>
+                
+                <div class="mb4">
+                    <span class="gray b db mb2">Assigned Technician:</span>
+                    @if (Model.Ticket.AssignedTech != null)
+                    {
+                        <span class="f6 b br-pill ph3 pv1 bg-lightest-blue dark-blue dib">
+                            @Model.Ticket.AssignedTech.Name @Model.Ticket.AssignedTech.Surname
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="f6 i gray">Unassigned</span>
+                    }
+                </div>
+
+                <div class="mb4">
+                    <span class="gray b db mb2">Customer Complaint:</span>
+                    <div class="pa3 bg-near-white br2 lh-copy txt">
+                        @Model.Ticket.IssueDescription
+                    </div>
+                </div>
+
+                <div class="flex-grow-1">
+                    <span class="gray b db mb2">Technician Notes:</span>
+                    @if (string.IsNullOrWhiteSpace(Model.Ticket.TechnicianNotes))
+                    {
+                        <div class="pa3 ba b--dashed b--black-20 br2 gray i tc">
+                            No notes have been added yet.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="pa3 ba b--black-10 br2 lh-copy txt" style="white-space: pre-wrap;">@Model.Ticket.TechnicianNotes</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

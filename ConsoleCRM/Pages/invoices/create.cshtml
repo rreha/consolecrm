@@ -1,0 +1,256 @@
+@page
+@model ConsoleCRM.Pages.invoices.CreateModel
+@{
+    ViewData["Title"] = "Create Invoice";
+}
+
+<div class="pa4 sans-serif">
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Create Invoice</h1>
+        <a href="/invoices" class="f6 link dim br2 ph3 pv2 inline-flex items-center white bg-accent shadow-4">
+            <svg class="w1 h1 mr2">
+                <use href="#icon-back"></use>
+            </svg>
+            Cancel
+        </a>
+    </div>
+
+    <div class="flex flex-wrap nl3 nr3">
+        <div class="w-100 w-40-l ph3 mb4">
+            <div class="bg-white pa4 br3 shadow-4">
+                
+                <form method="post" id="invoiceForm">
+                    <h2 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">1. Link Ticket</h2>
+                    <select
+                        class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 mb4 transition-colors"
+                        asp-for="TicketId" asp-items="Model.OpenTickets" required>
+                        <option value="">Select a Ticket</option>
+                    </select>
+
+                    <h2 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">2. Add Labor / Services</h2>
+                    <div class="flex items-end mb4">
+                        <div class="w-70 pr2">
+                            <select id="serviceSelect"
+                                    class="drop-down pa2 input-reset ba b--black-20 hover-b--primary w-100 br2 transition-colors">
+                                <option value="">Select Service</option>
+                                @foreach (var srv in Model.Services)
+                                {
+                                    <option value="@srv.Id" data-name="@srv.ServiceName" data-price="@srv.Price">
+                                        @srv.ServiceName (@Model.CurrencySymbol@srv.Price.ToString("0.00"))
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="w-30">
+                            <button type="button" onclick="addService()"
+                                    class="w-100 b ph3 pv2 input-reset ba b--transparent bg-secondary white br2 pointer dim flex justify-center items-center">
+                                <svg class="w1 h1 mr2">
+                                    <use href="#icon-add"></use>
+                                </svg>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">3. Add Parts</h2>
+                    <div class="flex items-end mb4">
+                        <div class="w-60 pr2">
+                            <select id="partSelect"
+                                    class="drop-down pa2 input-reset ba b--black-20 hover-b--primary w-100 br2 transition-colors">
+                                <option value="">Select Part</option>
+                                @foreach (var part in Model.InventoryParts)
+                                {
+                                    <option value="@part.Id" data-name="@part.PartName" data-price="@part.RetailPrice"
+                                            data-stock="@part.QuantityInStock">
+                                        @part.PartName (@Model.CurrencySymbol@part.RetailPrice.ToString("0.00")) -
+                                        @part.QuantityInStock in stock
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="w-25 pr2">
+                            <input type="number" id="partQty" value="1" min="1"
+                                   class="pa2 input-reset ba b--black-20 hover-b--primary w-100 br2 transition-colors">
+                        </div>
+                        <div class="w-30">
+                            <button type="button" onclick="addPart()"
+                                    class="w-100 b ph3 pv2 input-reset ba b--transparent bg-secondary white br2 pointer dim smooth-dim flex justify-center items-center">
+                                <svg class="w1 h1 mr2">
+                                    <use href="#icon-add"></use>
+                                </svg>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="hiddenInputsContainer"></div>
+
+                    <div class="mt5 pt3 bt b--black-10">
+                        <button type="submit"
+                                class="w-100 b ph4 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim shadow-4 flex justify-center items-center">
+                            <svg class="w1 h1 mr2">
+                                <use href="#icon-add"></use>
+                            </svg>
+                            Create Invoice
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="w-100 w-60-l ph3">
+            <div class="bg-white pa4 br3 shadow-4 h-100 flex flex-column">
+                <h2 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">Receipt Preview</h2>
+                
+                <div class="flex-grow-1 overflow-auto">
+                    <table class="w-100 f6" cellspacing="0">
+                        <thead>
+                            <tr class="gray">
+                                <th class="tl pb2 bb b--black-10">Description</th>
+                                <th class="tc pb2 bb b--black-10">Qty</th>
+                                <th class="tr pb2 bb b--black-10">Unit Price</th>
+                                <th class="tr pb2 bb b--black-10">Total</th>
+                                <th class="tr pb2 bb b--black-10"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="receiptTableBody" class="lh-copy">
+                            <tr id="emptyRow">
+                                <td colspan="5" class="tc pa4 gray i">No items added yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt4 pt3 bt b--black-20">
+                    <div class="flex justify-between mb2 f5">
+                        <span class="gray">Subtotal:</span>
+                        <span class="b">@Model.CurrencySymbol<span id="subtotalDisplay">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between mb3 f5 pb3 bb b--black-10">
+                        <span class="gray">Tax (@Model.TaxRate%):</span>
+                        <span class="b">@Model.CurrencySymbol<span id="taxDisplay">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between f3 b secondary">
+                        <span>Grand Total:</span>
+                        <span>@Model.CurrencySymbol<span id="grandTotalDisplay">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let itemIndex = 0;
+        let subtotal = 0;
+    
+        const taxRate = @Model.TaxRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        function getSelectedData(selectId) {
+            let select = document.getElementById(selectId);
+            if (select.selectedIndex <= 0) return null;
+        
+            let option = select.options[select.selectedIndex];
+            return {
+                id: option.value,
+                name: option.getAttribute('data-name'),
+                price: parseFloat(option.getAttribute('data-price')),
+                stock: option.hasAttribute('data-stock') ? parseInt(option.getAttribute('data-stock')) : null
+            };
+        }
+
+        function addService() {
+            let data = getSelectedData('serviceSelect');
+            if (data) {
+                addToReceipt(null, data.name, 1, data.price);
+                document.getElementById('serviceSelect').selectedIndex = 0;
+            }
+        }
+
+        function addPart() {
+            let data = getSelectedData('partSelect');
+            let qtyInput = document.getElementById('partQty');
+            let qty = parseInt(qtyInput.value);
+        
+            if (data && qty > 0) {
+                if (qty > data.stock) {
+                    alert(`Not enough stock! You only have ${data.stock} available.`);
+                    return;
+                }
+                addToReceipt(data.id, data.name, qty, data.price);
+                document.getElementById('partSelect').selectedIndex = 0;
+                qtyInput.value = 1;
+            }
+        }
+
+        function updateTotals() {
+            let tax = subtotal * (taxRate / 100);
+            let grandTotal = subtotal + tax;
+
+            document.getElementById('subtotalDisplay').innerText = Math.max(0, subtotal).toFixed(2);
+            document.getElementById('taxDisplay').innerText = Math.max(0, tax).toFixed(2);
+            document.getElementById('grandTotalDisplay').innerText = Math.max(0, grandTotal).toFixed(2);
+        }
+
+        function addToReceipt(inventoryId, description, qty, price) {
+            document.getElementById('emptyRow').style.display = 'none';
+        
+            let lineTotal = qty * price;
+            subtotal += lineTotal;
+            updateTotals();
+
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                        <td class="pv2 bb b--black-05 b txt">${description}</td>
+                        <td class="pv2 bb b--black-05 tc gray">${qty}</td>
+                        <td class="pv2 bb b--black-05 tr gray">${price.toFixed(2)}</td>
+                        <td class="pv2 bb b--black-05 tr b dark-green">${lineTotal.toFixed(2)}</td>
+                        <td class="pv2 bb b--black-05 tr">
+                            <button type="button" class="ba b--transparent bg-transparent dark-red pointer dim" onclick="removeRow(this, ${lineTotal}, ${itemIndex})">✖</button>
+                        </td>
+                    `;
+            document.getElementById('receiptTableBody').appendChild(tr);
+
+            let container = document.getElementById('hiddenInputsContainer');
+            let hiddenWrapper = document.createElement('div');
+            hiddenWrapper.id = `hiddenDataGroup_${itemIndex}`;
+        
+            let html = `
+                        <input type="hidden" name="Items.Index" value="${itemIndex}" />
+                        <input type="hidden" name="Items[${itemIndex}].Description" value="${description}" />
+                        <input type="hidden" name="Items[${itemIndex}].Quantity" value="${qty}" />
+                        <input type="hidden" name="Items[${itemIndex}].UnitPrice" value="${price}" />
+                    `;
+            if (inventoryId) {
+                html += `<input type="hidden" name="Items[${itemIndex}].InventoryId" value="${inventoryId}" />`;
+            }
+        
+            hiddenWrapper.innerHTML = html;
+            container.appendChild(hiddenWrapper);
+        
+            itemIndex++;
+        }
+
+        function removeRow(btn, lineTotal, indexToRemove) {
+            btn.closest('tr').remove();
+        
+            let hiddenGroup = document.getElementById(`hiddenDataGroup_${indexToRemove}`);
+            if (hiddenGroup) hiddenGroup.remove();
+
+            subtotal -= lineTotal;
+            updateTotals();
+        
+            if (document.getElementById('receiptTableBody').children.length === 1) {
+                document.getElementById('emptyRow').style.display = 'table-row';
+            }
+        }
+
+        document.getElementById('invoiceForm').addEventListener('submit', function () {
+            let btn = this.querySelector('button[type="submit"]');
+            btn.innerText = "Generating Invoice...";
+            btn.disabled = true;
+            btn.classList.add('o-50', 'cursor-not-allowed');
+        });
+    </script>
+}

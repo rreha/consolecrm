@@ -1,0 +1,161 @@
+@page
+@model ConsoleCRM.Pages.invoices.IndexModel
+@{
+    ViewData["Title"] = "Invoices";
+}
+
+<div class="pa4">
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Invoices</h1>
+        <a href="/invoices/create"
+               class="f5 link dim smooth-dim br2 ph3 pv2 mt3 mt0-ns inline-flex items-center white bg-primary shadow-4">
+            <svg class="w1 h1 mr2">
+                <use href="#icon-add"></use>
+            </svg>
+            New Invoice
+        </a>
+    </div>
+
+    <div class="pr3 pb4 br3">
+        <form asp-page="./index" method="get" class="flex flex-wrap">
+            
+            <input type="text" name="SearchString" value="@Model.SearchString" 
+                   placeholder="Search by Invoice ID, Ticket ID, or Customer..." 
+                   class="pa2 ba b--black-20 br2 mr3 f6 w-100 mw6 truncate mb2 mb0-ns outline-0 focus-b--primary" />
+            
+            <div class="flex">
+                <button type="submit" class="f6 link dim br2 ph3 pv2 white bg-secondary bn pointer inline-flex items-center mr2">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-search"></use>
+                    </svg>
+                    Search
+                </button>
+                
+                @if (!string.IsNullOrEmpty(Model.SearchString))
+                {
+                    <a asp-page="./index" class="f6 link dim br2 ph3 pv2 gray bg-near-white ba b--black-10 inline-flex items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-erase"></use>
+                        </svg>
+                        Clear
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-auto bg-white br3 shadow-4">
+        <table class="f6 w-100 center" cellspacing="0">
+            <thead>
+                <tr class="bg-near-white tertiary">
+                    <th class="fw6 tl pa3 bb b--black-10">Invoice ID</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Ticket ID</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Customer</th>
+                    <th class="fw6 tl pa3 bb b--black-10">Date</th>
+                    <th class="fw6 tc pa3 bb b--black-10">Status</th>
+                    <th class="fw6 tr pa3 bb b--black-10">Total</th>
+                    <th class="fw6 tc pa3 bb b--black-10">Action</th>
+                </tr>
+            </thead>
+            <tbody class="lh-copy">
+                @if (!Model.Invoices.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="pa4 tc gray i">
+                            @(string.IsNullOrEmpty(Model.SearchString) ? "No invoices found." : "No invoices match your search criteria.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Invoices)
+                    {
+                        string badgeClass = item.Status switch
+                        {
+                            ConsoleCRM.Models.InvoiceStatus.Paid => "bg-light-green dark-green",
+                            ConsoleCRM.Models.InvoiceStatus.Partial => "bg-light-yellow dark-goldenrod",
+                            ConsoleCRM.Models.InvoiceStatus.Unpaid => "bg-washed-red dark-red",
+                            _ => "bg-light-gray dark-gray"
+                        };
+
+                        <tr class="stripe-dark hover-bg-near-white transition-colors">
+                            <td class="pa3 bb b--black-10 b">INV-@item.Id.ToString("D4")</td>
+                            <td class="pa3 bb b--black-10">#@item.TicketId.ToString("D4")</td>
+                            <td class="pa3 bb b--black-10">@item.Ticket?.Customer?.Name @item.Ticket?.Customer?.Surname</td>
+                            <td class="pa3 bb b--black-10 gray">@item.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                            <td class="pa3 bb b--black-10 tc">
+                                <span class="f7 b br-pill ph2 pv1 @badgeClass">@item.Status.ToString()</span>
+                            </td>
+                            <td class="pa3 bb b--black-10 tr b">@Model.CurrencySymbol@item.TotalAmount.ToString("0.00")</td>
+                            <td class="pa3 bb b--black-10 tc">
+                               <a href="/invoices/details?id=@item.Id"
+                                       class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4">
+                                    <svg class="w1 h1 mr2">
+                                        <use href="#icon-eye"></use>
+                                    </svg>
+                                    View
+                                </a>
+    
+                                @if (item.Status != ConsoleCRM.Models.InvoiceStatus.Paid)
+                                {
+                                    <a href="/invoices/pay?id=@item.Id"
+                                       class="f6 link dim br2 ph3 pv2 inline-flex items-center white bg-green shadow-4">
+                                        <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <use href="#icon-receipt"></use>
+                                        </svg>
+                                       Pay
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="mt4 flex justify-between items-center">
+            <div class="f6 gray b">
+                Page @Model.PageIndex of @Model.TotalPages
+            </div>
+            
+            <div class="flex">
+                
+                @if (!Model.HasPreviousPage)
+                {
+                    <span class="f6 br2 ph3 pv2 ba b--black-10 mr2 silver bg-near-white o-70" style="cursor: not-allowed;">
+                        Previous
+                    </span>
+                }
+                else
+                {
+                    <a asp-page="./Index" 
+                       asp-route-pageIndex="@(Model.PageIndex - 1)" 
+                       asp-route-searchString="@Model.SearchString"
+                       class="f6 link dim br2 ph3 pv2 ba b--black-10 mr2 black hover-bg-near-white">
+                        Previous
+                    </a>
+                }
+                
+                @if (!Model.HasNextPage)
+                {
+                    <span class="f6 br2 ph3 pv2 ba b--black-10 silver bg-near-white o-70" style="cursor: not-allowed;">
+                        Next
+                    </span>
+                }
+                else
+                {
+                    <a asp-page="./index" 
+                       asp-route-pageIndex="@(Model.PageIndex + 1)" 
+                       asp-route-searchString="@Model.SearchString"
+                       class="f6 link dim br2 ph3 pv2 ba b--black-10 black hover-bg-near-white">
+                        Next
+                    </a>
+                }
+                
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,265 @@
+@page
+@model ConsoleCRM.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="pa4 sans-serif">
+    
+    <div class="flex flex-wrap justify-between items-start mb4">
+        <div>
+            <h1 class="f2 ma0 tertiary">Dashboard</h1>
+            
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <div class="mt2 f5 gray lh-copy">
+                    Welcome back, <span class="b dark-blue">@User.Identity.Name</span>!
+                    
+                    <span class="ph2 pv1 ml2 br2 bg-primary f7 b ttu white">
+                        @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                    </span>
+                    
+                    <div class="f6 silver mt1">
+                        @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="flex flex-wrap nl2 nr2 mb4">
+        
+        <div class="w-100 w-25-l ph2 mb3">
+            <div class="bg-white pa3 br3 shadow-4 flex items-center">
+                <div class="mr3 dark-blue flex-shrink-0">
+                    <svg style="width: 3rem; height: 3rem;">
+                        <use href="#icon-wrench"></use>
+                    </svg>
+                </div>
+                <div class="tl">
+                    <h3 class="f5 gray mt0 mb1">Active Repairs</h3>
+                    <p class="f2 b ma0 dark-blue">@Model.OpenTicketsCount</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-100 w-25-l ph2 mb3">
+            <div class="bg-white pa3 br3 shadow-4 flex items-center">
+                <div class="mr3 gold flex-shrink-0">
+                    <svg style="width: 3rem; height: 3rem;">
+                        <use href="#icon-clock"></use>
+                    </svg>
+                </div>
+                <div class="tl">
+                    <h3 class="f5 gray mt0 mb1">Waiting on Parts</h3>
+                    <p class="f2 b ma0 gold">@Model.WaitingOnPartsCount</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-100 w-25-l ph2 mb3">
+            <div class="bg-white pa3 br3 shadow-4 flex items-center">
+                <div class="mr3 green flex-shrink-0">
+                    <svg style="width: 3rem; height: 3rem;">
+                        <use href="#icon-check"></use>
+                    </svg>
+                </div>
+                <div class="tl">
+                    <h3 class="f5 gray mt0 mb1">Ready for Pickup</h3>
+                    <p class="f2 b ma0 green">@Model.ReadyForPickupCount</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-100 w-25-l ph2 mb3">
+            <div class="bg-white pa3 br3 shadow-4 flex items-center">
+                <div class="mr3 dark-red flex-shrink-0">
+                    <svg style="width: 3rem; height: 3rem;">
+                        <use href="#icon-warning"></use>
+                    </svg>
+                </div>
+                <div class="tl">
+                    <h3 class="f5 gray mt0 mb1">Low Stock Alerts</h3>
+                    <p class="f2 b ma0 dark-red">@Model.LowStockItemsCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        <div class="flex flex-wrap nl2 nr2 mb4 items-stretch">
+        
+            <div class="w-100 w-50-l ph2 mb3 mb0-l">
+                <div class="bg-white pa4 br3 shadow-4 h-100">
+                    <h2 class="f3 mt0 mb4 tertiary">Monthly Repairs (Last 6 Months)</h2>
+                    <div class="w-100 relative" style="height: 300px;">
+                        <canvas id="repairsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="w-100 w-50-l ph2">
+                <div class="bg-white pa4 br3 shadow-4 h-100">
+                    <h2 class="f4 mt0 mb4 tertiary">Most Repaired Platforms</h2>
+                    <div class="w-100 relative" style="height: 300px;">
+                        <canvas id="platformChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <div class="bg-white pa4 br3 shadow-4">
+        <h2 class="f3 mt0 mb4">Recent Activity</h2>
+        
+        <div class="overflow-auto">
+            <table class="f6 w-100 center" cellspacing="0">
+                <thead>
+                    <tr class="stripe-dark">
+                        <th class="fw6 tl pa3 bg-near-white">Ticket ID</th>
+                        <th class="fw6 tl pa3 bg-near-white">Customer</th>
+                        <th class="fw6 tl pa3 bg-near-white">Device</th>
+                        <th class="fw6 tl pa3 bg-near-white">Status</th>
+                        <th class="fw6 tl pa3 bg-near-white">Date Logged</th>
+                    </tr>
+                </thead>
+                <tbody class="lh-copy">
+                    @if (Model.RecentTickets != null && Model.RecentTickets.Any())
+                    {
+                        foreach (var ticket in Model.RecentTickets)
+                        {
+                            string badgeClass = ticket.Status switch
+                            {
+                                ConsoleCRM.Models.TicketStatus.New => "bg-washed-blue dark-blue",
+                                ConsoleCRM.Models.TicketStatus.Diagnosing => "bg-light-pink dark-pink",
+                                ConsoleCRM.Models.TicketStatus.WaitingOnParts => "bg-washed-yellow dark-goldenrod",
+                                ConsoleCRM.Models.TicketStatus.Ready => "bg-washed-green dark-green",
+                                ConsoleCRM.Models.TicketStatus.Closed => "bg-moon-gray dark-gray",
+                                _ => "bg-light-gray dark-gray"
+                            };
+
+                            <tr class="stripe-dark hover-bg-near-white">
+                                <td class="pa3">#@ticket.Id</td>
+                                <td class="pa3">
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                                    {
+                                        @ticket.Customer?.Name @ticket.Customer?.Surname
+                                    }
+                                    else
+                                    {
+                                        <span class="f7 gray i br2 ba b--black-10 ph2 pv1 bg-near-white inline-flex items-center">
+                                            <svg class="w1 h1 mr1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                                                </path>
+                                            </svg>
+                                            Protected
+                                        </span>
+                                    }
+                                </td>
+                                <td class="pa3">
+                                    <span "f7 b">
+                                        @ticket.Device?.Platform?.Name
+                                    </span>
+                                    <span class="f7 gray ml2">
+                                        @ticket.Device?.Category
+                                    </span>
+                                </td>
+                                <td class="pa3">
+                                    <span class="ph2 pv1 br-pill f7 b @badgeClass">@ticket.Status</span>
+                                </td>
+                                <td class="pa3">@ticket.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="pa4 tc gray i">No repair tickets logged yet. Time to get to work!</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/chart.js" asp-append-version="true"></script>
+
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+
+                const labels = @Html.Raw(Model.ChartLabelsJson);
+                const data = @Html.Raw(Model.ChartDataJson);
+
+                const ctx = document.getElementById('repairsChart').getContext('2d');
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Tickets Logged',
+                            data: data,
+                            borderColor: '#6890B0',
+                            backgroundColor: 'rgba(104, 144, 176, 0.1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#6890B0',
+                            pointRadius: 4,
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+
+                const platformLabels = @Html.Raw(Model.PlatformLabelsJson);
+                const platformData = @Html.Raw(Model.PlatformDataJson);
+
+                const ctxPlatform = document.getElementById('platformChart').getContext('2d');
+                new Chart(ctxPlatform, {
+                    type: 'bar',
+                    data: {
+                        labels: platformLabels,
+                        datasets: [{
+                            label: 'Total Repairs',
+                            data: platformData,
+                            backgroundColor: 'rgba(104, 144, 176, 0.8)',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    }
+}

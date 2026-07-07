@@ -1,0 +1,293 @@
+@page 
+@model ConsoleCRM.Pages.admin.SettingsModel 
+@{ ViewData["Title"] = "Settings"; }
+
+<div class="pa4">
+    <div class="flex justify-between items-center mb4">
+        <h1 class="f2 ma0 tertiary">Settings</h1>
+    </div>
+
+    <div class="bg-white pa4 pa5-l br3 shadow-4 w-100">
+        <form method="post" asp-page-handler="UpdateProfile" class="mb5">
+            <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">My Profile</h2>
+
+            <div class="flex flex-wrap nl2 nr2 mb3">
+                <div class="w-100 w-50-ns ph2 mb3">
+                    <label class="db fw6 lh-copy f6 gray mb1" asp-for="ProfileInput.Name">First Name <span class="dark-red">*</span></label>
+                    <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ProfileInput.Name">
+                    <span asp-validation-for="ProfileInput.Name" class="dark-red f7 db mt1"></span>
+                </div>
+                <div class="w-100 w-50-ns ph2 mb3">
+                    <label class="db fw6 lh-copy f6 gray mb1" asp-for="ProfileInput.Surname">Last Name <span class="dark-red">*</span></label>
+                    <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ProfileInput.Surname">
+                    <span asp-validation-for="ProfileInput.Surname" class="dark-red f7 db mt1"></span>
+                </div>
+                <div class="w-100 w-50-ns ph2 mb3">
+                    <label class="db fw6 lh-copy f6 gray mb1" asp-for="ProfileInput.Username">Username <span class="dark-red">*</span></label>
+                    <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ProfileInput.Username">
+                    <span asp-validation-for="ProfileInput.Username" class="dark-red f7 db mt1"></span>
+                </div>
+                <div class="w-100 w-50-ns ph2 mb3">
+                    <label class="db fw6 lh-copy f6 gray mb1" asp-for="ProfileInput.NewPassword">New Password</label>
+                    <input type="password" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ProfileInput.NewPassword" placeholder="Leave blank to keep current">
+                </div>
+            </div>
+
+            <div class="mt3">
+                <button type="submit" class="b ph4 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim smooth-dim shadow-4 inline-flex items-center">
+                    <svg class="w1 h1 mr2">
+                        <use href="#icon-save"></use>
+                    </svg>
+                    Update Profile
+                </button>
+            </div>
+        </form>
+
+        <div class="mt5">
+            <h2 class="f4 mt0 mb4 pb2 bb b--black-10 tertiary">Employee Directory</h2>
+
+            <div class="overflow-auto bg-white br3 ba b--black-10 shadow-4">
+                <table class="f6 w-100 center" cellspacing="0">
+                    <thead>
+                        <tr class="bg-near-white tertiary">
+                            <th class="fw6 tl pa3 bb b--black-10">Name</th>
+                            <th class="fw6 tl pa3 bb b--black-10">Username</th>
+                            <th class="fw6 tl pa3 bb b--black-10">Email</th>
+                            <th class="fw6 tc pa3 bb b--black-10">Role</th>
+                            <th class="fw6 tc pa3 bb b--black-10">Status</th>
+                            <th class="fw6 tc pa3 bb b--black-10">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="lh-copy">
+                        @if (!Model.ExistingUsers.Any()) {
+                            <tr>
+                                <td colspan="6" class="pa4 tc gray i">No users found.</td>
+                            </tr>
+                        } else { 
+                            @foreach (var user in Model.ExistingUsers) { 
+                                string roleClass = user.Role switch { 
+                                    ConsoleCRM.Models.UserRole.Admin => "bg-washed-green dark-green", 
+                                    ConsoleCRM.Models.UserRole.Manager => "bg-washed-blue dark-blue", 
+                                    _ => "bg-near-white dark-gray" 
+                                };
+
+                                <tr class="stripe-dark hover-bg-near-white transition-colors">
+                                    <td class="pa3 bb b--black-10 b">@user.Name @user.Surname</td>
+                                    <td class="pa3 bb b--black-10 gray">@user.Username</td>
+                                    <td class="pa3 bb b--black-10 gray">@user.Email</td>
+                                    <td class="pa3 bb b--black-10 tc">
+                                        <span class="f7 b br-pill ph2 pv1 @roleClass">@user.Role.ToString()</span>
+                                    </td>
+                                    <td class="pa3 bb b--black-10 tc">
+                                        @if (user.IsActive) {
+                                            <span class="f7 b br-pill ph2 pv1 bg-light-green dark-green ba b--dark-green">Active</span> 
+                                        } else {
+                                            <span class="f7 b br-pill ph2 pv1 bg-washed-red dark-red ba b--dark-red">Inactive</span> 
+                                        }
+                                    </td>
+                                    <td class="pa3 bb b--black-10 tc">
+                                        @if (user.Username != User.Identity?.Name) {
+                                            <div class="flex justify-center items-center">
+                                                <form method="post" asp-page-handler="ToggleUserStatus" class="mr2">
+                                                    <input type="hidden" name="targetUsername" value="@user.Username" />
+                                                    <button type="submit" class="f7 bn input-reset br2 ph2 pv1 pointer white @(user.IsActive ? " bg-dark-red " : "bg-dark-green ") dim inline-flex items-center">
+                                                        <svg class="w1 h1 mr2">
+                                                            <use href="#icon-power"></use>
+                                                        </svg>
+                                                        @(user.IsActive ? "Deactivate" : "Activate")
+                                                    </button>
+                                                </form>
+
+                                                <form method="post" asp-page-handler="DeleteUser" onsubmit="return confirm('Are you sure you want to PERMANENTLY delete @user.Username? This cannot be undone!');">
+                                                    <input type="hidden" name="targetUsername" value="@user.Username" />
+                                                    <button type="submit" class="f7 bn input-reset br2 ph2 pv1 pointer bg-washed-gray red smooth-dim inline-flex items-center">
+                                                        <svg class="w1 h1 mr2">
+                                                            <use href="#icon-delete"></use>
+                                                        </svg>
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        } else {
+                                            <span class="f7 gray i">Current User</span> 
+                                        }
+                                    </td>
+                                </tr>
+                            } 
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt5">
+            <h2 class="f4 mt0 mb4 pb2 bb b--black-10 tertiary">Create Employee Account</h2>
+
+            <form method="post" asp-page-handler="CreateUser" class="mw7">
+                <div class="flex flex-wrap nl2 nr2 mb3">
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.Name">First Name <span class="dark-red">*</span></label>
+                        <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="UserInput.Name">
+                        <span asp-validation-for="UserInput.Name" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.Surname">Last Name <span class="dark-red">*</span></label>
+                        <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="UserInput.Surname">
+                        <span asp-validation-for="UserInput.Surname" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.Email">Email <span class="dark-red">*</span></label>
+                        <input type="email" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="UserInput.Email">
+                        <span asp-validation-for="UserInput.Email" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.Username">Username <span class="dark-red">*</span></label>
+                        <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="UserInput.Username">
+                        <span asp-validation-for="UserInput.Username" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.Password">Password <span class="dark-red">*</span></label>
+                        <input type="password" id="UserInput_Password" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="UserInput.Password">
+                        <span asp-validation-for="UserInput.Password" class="dark-red f7 db mt1"></span>
+                    </div>
+
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.ConfirmPassword">Confirm Password <span class="dark-red">*</span></label>
+                        <input type="password" id="UserInput_ConfirmPassword" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="UserInput.ConfirmPassword">
+                        <span id="password-match-message" class="f7 db mt1" style="display: none;"></span>
+                        <span asp-validation-for="UserInput.ConfirmPassword" class="dark-red f7 db mt1"></span>
+                    </div>
+
+                    <div class="w-100 ph2 mb4">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="UserInput.Role">Account Role <span class="dark-red">*</span></label>
+                        <select class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors custom-select" asp-for="UserInput.Role" asp-items="Html.GetEnumSelectList<ConsoleCRM.Models.UserRole>()"></select>
+                    </div>
+                </div>
+
+                <div class="mt2">
+                    <button type="submit" id="createUserBtn" class="b ph4 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim smooth-dim shadow-4 transition-colors inline-flex items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-add"></use>
+                        </svg>
+                        Create User
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt5">
+            <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Manage Platforms</h2>
+
+            <div class="mb4 flex flex-wrap gap-2">
+                @foreach(var platform in Model.ExistingPlatforms) {
+                <div class="f7 b br3 pl3 pr2 pv2 bg-lightest-blue primary mr2 mb2 inline-flex items-center ba b--tertiary nowrap">
+                    <span class="mr2">@platform.Name</span>
+
+                    <form method="post" asp-page-handler="DeletePlatform" class="ma0 pa0 flex items-center" onsubmit="return confirm('Are you sure you want to permanently delete @platform.Name? This action cannot be undone.');">
+                        <input type="hidden" name="id" value="@platform.Id" />
+                        <button type="submit" class="bn bg-transparent pointer dark-red dim pa0 flex items-center" title="Delete Platform">
+                            <svg class="w1 h1 mr2">
+                                <use href="#icon-delete"></use>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+                }
+            </div>
+
+            <form method="post" asp-page-handler="AddPlatform" class="mw6">
+                <label class="db fw6 lh-copy f6 gray mb1" asp-for="PlatformInput.Name">Add New Platform <span class="dark-red">*</span></label>
+                <div class="flex items-start">
+                    <div class="w-100">
+                        <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 br--left transition-colors" asp-for="PlatformInput.Name" placeholder="Enter platform name">
+                        <span asp-validation-for="PlatformInput.Name" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <button type="submit" class="b ph4 pv2 input-reset ba b--transparent bg-secondary white br2 br--right pointer f5 dim smooth-dim inline-flex items-center">
+                        <svg class="w1 h1 mr2 flex-shrink-0" viewBox="0 0 28 28">
+                            <use href="#icon-add"></use>
+                        </svg>
+                        Add
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt5">
+            <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Manage Service Rates</h2>
+
+            <div class="mb4 flex flex-wrap gap-2 items-start">
+                @foreach(var rate in Model.ExistingServiceRates) {
+                    <div class="f7 b br3 pl3 pr2 pv2 bg-lightest-blue primary mr2 mb2 inline-flex items-center ba b--tertiary nowrap">
+                        <span class="mr2">@rate.ServiceName &bull; @Model.CurrencySymbol@rate.Price.ToString("0.00") &bull; @rate.EstimatedMinutes mins</span>
+
+                        <form method="post" asp-page-handler="DeleteServiceRate" class="ma0 pa0 flex items-center" onsubmit="return confirm('Are you sure you want to permanently delete @rate.ServiceName? This action cannot be undone.');">
+                            <input type="hidden" name="id" value="@rate.Id" />
+                            <button type="submit" class="bn bg-transparent pointer dark-red dim pa0 flex items-center" title="Delete Service Rate">
+                                <svg class="w1 h1 mr2">
+                                    <use href="#icon-delete"></use>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div> <form method="post" asp-page-handler="AddServiceRate" class="mw6">
+                <div class="flex flex-wrap nl2 nr2 mb3">
+                    <div class="w-100 ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="ServiceRateInput.ServiceName">Service Name <span class="dark-red">*</span></label>
+                        <input class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ServiceRateInput.ServiceName" placeholder="Enter service name">
+                        <span asp-validation-for="ServiceRateInput.ServiceName" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="ServiceRateInput.Price">Price (@Model.CurrencySymbol) <span class="dark-red">*</span></label>
+                        <input type="number" min="0" step="0.01" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ServiceRateInput.Price" placeholder="0.00">
+                        <span asp-validation-for="ServiceRateInput.Price" class="dark-red f7 db mt1"></span>
+                    </div>
+                    <div class="w-100 w-50-ns ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="ServiceRateInput.EstimatedMinutes">Estimated Minutes <span class="dark-red">*</span></label>
+                        <input type="number" min="0" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors" asp-for="ServiceRateInput.EstimatedMinutes" placeholder="e.g. 60">
+                        <span asp-validation-for="ServiceRateInput.EstimatedMinutes" class="dark-red f7 db mt1"></span>
+                    </div>
+                </div>
+                <div class="mt2">
+                    <button type="submit" class="b ph4 pv2 input-reset ba b--transparent bg-secondary white br2 pointer f5 dim smooth-dim inline-flex items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-add"></use>
+                        </svg>
+                        Add Service Rate
+                    </button>
+                </div>
+            </form>
+        </div>
+
+            <form method="post" asp-page-handler="UpdateSettings" class="mt5">
+                <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Localization & Formats</h2>
+
+                <div class="flex flex-wrap nl2 nr2 mb3">
+                    <div class="w-100 w-33-l ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb2">Default Phone Format <span class="dark-red">*</span></label>
+                        <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="PhoneFormat" asp-items="Model.AvailableCountries"></select>
+                    </div>
+                    <div class="w-100 w-33-l ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb2">Default Currency <span class="dark-red">*</span></label>
+                        <select class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="CurrencySymbol" asp-items="Model.AvailableCurrencies"></select>
+                    </div>
+                    <div class="w-100 w-33-l ph2 mb3">
+                        <label class="db fw6 lh-copy f6 gray mb2">Sales Tax Rate (%) <span class="dark-red">*</span></label>
+                        <input type="number" step="0.01" min="0" class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 bg-white transition-colors" asp-for="TaxRate" placeholder="e.g. 8.5">
+                    </div>
+                </div>
+
+                <div class="mt2">
+                    <button type="submit" class="b ph4 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim smooth-dim shadow-4 inline-flex items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-save"></use>
+                        </svg>
+                        Save Settings
+                    </button>
+                </div>
+            </form>
+
+            @section Scripts {
+                <partial name="_ValidationScriptsPartial" />
+                <script src="~/js/pass_match.js" asp-append-version="true"></script>
+            }

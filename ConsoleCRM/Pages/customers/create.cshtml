@@ -1,0 +1,73 @@
+@page
+@model ConsoleCRM.Pages.customers.CreateModel
+@{
+    ViewData["Title"] = "New Customer";
+}
+
+<div class="pa4 sans-serif">
+    
+    <div class="mw7 center">
+        
+        <div class="flex justify-between items-center mb4">
+            <h1 class="f2 ma0 tertiary">Add New Customer</h1>
+            <a href="/customers" class="f6 link dim br2 ph3 pv2 inline-flex items-center white bg-accent shadow-4">
+                <svg class="w1 h1 mr2">
+                    <use href="#icon-back"></use>
+                </svg>
+                Cancel
+            </a>
+        </div>
+
+        <div class="bg-white pa4 pa5-l br3 shadow-4 w-100">
+            <form method="post">
+                
+                <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Contact Information</h2>
+                
+                <div class="flex flex-wrap nl2 nr2 mb3">
+                    <div class="w-100 w-50-ns ph2 mb4">
+                        <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Name">First Name <span
+                            class="dark-red">*</span></label>
+                            <input
+                                class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors"
+                                asp-for="Input.Name" placeholder="Enter name here">
+                                <span asp-validation-for="Input.Name" class="dark-red f7 db mt1"></span>
+                            </div>
+                    
+                            <div class="w-100 w-50-ns ph2 mb4">
+                                <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.Surname">Last Name</label>
+                                <input
+                                    class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors"
+                                    asp-for="Input.Surname" placeholder="Enter surname here">
+                                    <span asp-validation-for="Input.Surname" class="dark-red f7 db mt1"></span>
+                                </div>
+                    
+                                <div class="w-100 ph2 mb2">
+                                    <label class="db fw6 lh-copy f6 gray mb1" asp-for="Input.PhoneNumber">Phone Number <span
+                                        class="dark-red">*</span></label>
+                                        <input
+                                            class="pa3 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors f5"
+                                            data-format="@Model.PhoneFormat" asp-for="Input.PhoneNumber" placeholder="Phone Number">
+                                            <span asp-validation-for="Input.PhoneNumber" class="dark-red f7 db mt1"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt5 pt4 bt b--black-10 flex justify-end">
+                                        <button type="submit"
+                                                class="w-100 w-auto-ns b ph5 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim smooth-dim shadow-4 inline-flex items-center">
+                                            <svg class="w1 h1 mr2">
+                                                <use href="#icon-add"></use>
+                                            </svg>
+                                            Create Customer
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    @section Scripts {
+                        <partial name="_ValidationScriptsPartial" />
+    
+                        <script src="~/js/libphonenumber-js.min.js" asp-append-version="true"></script>
+                        <script src="~/js/phone_mask.js" asp-append-version="true"></script>
+                    }

@@ -1,0 +1,174 @@
+@page
+@model ConsoleCRM.Pages.Tracking.IndexModel
+@{
+    Layout = null; 
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Your Repair - ConsoleCRM</title>
+    <link rel="icon" type="image/png" href="~/images/favicon.png" />
+    <link rel="stylesheet" href="~/css/tachyons.min.css" />
+    <link rel="stylesheet" href="~/css/main.css" />
+    
+    <style>
+        .gold { color: #FFB700; }
+
+            .timeline-line {
+                flex-grow: 1;
+                height: 0;
+                border-top: 4px dotted #e6e6e6;
+                margin-top: 1.25rem;
+                z-index: 0;
+            }
+
+            .timeline-line.active {
+                background-color: transparent;
+                border-top-color: #6890b0;
+            }
+
+        .step-circle {
+            width: 2.5rem;
+            height: 2.5rem;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="pa4 sans-serif bg-app">
+    <partial name="_SvgPartial" />
+    <div class="mw7 center mt5">
+        
+        <div class="tc mb5">
+            <img src="~/images/logo.png" alt="Logo" class="w-50 center br2 mb3 db" />
+            <h1 class="f2 mt0 mb2 tertiary">Track Your Repair</h1>
+            <p class="f5 gray ma0">Enter your details below to get real-time status updates on your device.</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="pa3 mb4 bg-washed-red dark-red br2 ba b--dark-red">
+                <strong>Error:</strong> @Model.ErrorMessage
+            </div>
+        }
+
+        @if (Model.FoundTicket == null)
+        {
+            <div class="bg-white pa4 pa5-ns br3 shadow-4">
+                <form method="post">
+                    <div class="mb4">
+                        <input class="pa3 input-reset ba b--black-20 hover-bg-near-white w-100 br2 transition-colors f5" 
+                               asp-for="TicketIdInput" placeholder="Ticket Number" required>
+                    </div>
+
+                    <div class="mb4">
+                        <input class="pa3 input-reset ba b--black-20 hover-bg-near-white w-100 br2 transition-colors f5" 
+                               asp-for="FirstNameInput" placeholder="Customer First Name" required>
+                    </div>
+
+                    <button type="submit" class="w-100 b ph4 pv3 input-reset ba b--transparent bg-primary white br2 pointer f5 dim shadow-4 mt3 flex justify-center items-center">
+                        <svg class="w1 h1 mr2">
+                            <use href="#icon-search"></use>
+                        </svg>  
+                        Track My Device
+                    </button>
+                </form>
+            </div>
+        }
+
+        @if (Model.FoundTicket != null)
+        {
+            <div class="bg-white pa4 pa5-ns br3 shadow-4">
+                
+                <div class="flex flex-wrap justify-between items-center bb b--black-10 pb3 mb4">
+                    <div>
+                        <h2 class="f3 ma0 tertiary">Ticket #@Model.FoundTicket.Id.ToString("D4")</h2>
+                        <p class="f5 gray ma0 mt1">@Model.FoundTicket.Device?.Platform?.Name - @Model.FoundTicket.Device?.Category</p>
+                    </div>
+                    <div class="tr mt3 mt0-ns">
+                        <span class="f7 gray db">Logged On</span>
+                        <span class="f6 b">@Model.FoundTicket.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</span>
+                    </div>
+                </div>
+
+                @{
+                    int currentStatusInt = (int)Model.FoundTicket.Status;
+                    if (Model.FoundTicket.Status == ConsoleCRM.Models.TicketStatus.Closed) currentStatusInt = 4;
+                }
+
+                <div class="flex justify-between items-start w-100 mb5 mt4 relative">
+                    
+                    <div class="flex flex-column items-center relative">
+                        <div class="step-circle br-pill flex items-center justify-center @(currentStatusInt >= 0 ? "bg-primary white" : "bg-near-white gray ba b--black-20")">
+                            1
+                        </div>
+                        <span class="f7 b mt2 tc @(currentStatusInt >= 0 ? "primary" : "gray")">Received</span>
+                    </div>
+
+                    <div class="timeline-line @(currentStatusInt >= 1 ? "active" : "")"></div>
+
+                    <div class="flex flex-column items-center relative">
+                        <div class="step-circle br-pill flex items-center justify-center @(currentStatusInt >= 1 ? "bg-primary white" : "bg-near-white gray ba b--black-20")">
+                            2
+                        </div>
+                        <span class="f7 b mt2 tc @(currentStatusInt >= 1 ? "primary" : "gray")">Diagnosing</span>
+                    </div>
+
+                    <div class="timeline-line @(currentStatusInt >= 2 ? "active" : "")"></div>
+
+                    <div class="flex flex-column items-center relative">
+                        <div class="step-circle br-pill flex items-center justify-center @(currentStatusInt >= 2 ? "bg-primary white" : "bg-near-white gray ba b--black-20")">
+                            3
+                        </div>
+                        <span class="f7 b mt2 tc @(currentStatusInt >= 2 ? "primary" : "gray")">Repairing</span>
+                    </div>
+
+                    <div class="timeline-line @(currentStatusInt >= 3 ? "active" : "")"></div>
+
+                    <div class="flex flex-column items-center relative">
+                        <div class="step-circle br-pill flex items-center justify-center @(currentStatusInt >= 3 ? "bg-green white" : "bg-near-white gray ba b--black-20")">
+                            <svg class="w1 h1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="f7 b mt2 tc @(currentStatusInt >= 3 ? "green" : "gray")">Ready!</span>
+                    </div>
+
+                </div>
+
+                <div class="pa4 bg-near-white br3 tc">
+                    @if (Model.FoundTicket.Status == ConsoleCRM.Models.TicketStatus.Ready)
+                    {
+                        <h3 class="f4 mt0 mb2 green">Your device is ready for pickup!</h3>
+                        <p class="ma0 gray lh-copy">Please drop by the shop during normal business hours to collect your console.</p>
+                    }
+                    else if (Model.FoundTicket.Status == ConsoleCRM.Models.TicketStatus.WaitingOnParts)
+                    {
+                        <h3 class="f4 mt0 mb2 gold">We are waiting on a part.</h3>
+                        <p class="ma0 gray lh-copy">We have ordered a specific component required for your repair. We will resume work as soon as it arrives.</p>
+                    }
+                    else if (Model.FoundTicket.Status == ConsoleCRM.Models.TicketStatus.Closed)
+                    {
+                        <h3 class="f4 mt0 mb2 dark-gray">Repair Completed</h3>
+                        <p class="ma0 gray lh-copy">This ticket has been successfully closed. Thank you for your business!</p>
+                    }
+                    else
+                    {
+                        <h3 class="f4 mt0 mb2 dark-blue">We are actively working on it!</h3>
+                        <p class="ma0 gray lh-copy">Your device is currently in the queue. We will notify you if we need any approvals before proceeding with the repair.</p>
+                    }
+                </div>
+
+                <div class="tc mt4">
+                    <a href="/tracking" class="f6 link dim br2 ph3 pv2 dark-gray bg-near-white ba b--black-10 inline-flex items-center justify-center">
+                        <svg class="w1 h1 mr2" style="flex-shrink: 0;">
+                            <use href="#icon-back"></use>
+                        </svg>
+                        Back
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</body>
+</html>
