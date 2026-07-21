@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Ticket #{TicketId}</title>
+        <link rel="stylesheet" href="/css/main.css" />
+        
+        <style>
+            body { 
+                font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                display: flex; 
+                flex-direction: column; 
+                justify-content: center; 
+                align-items: center; 
+                text-align: center;
+                height: 100vh; 
+                margin: 0; 
+                padding: 10px;
+                box-sizing: border-box;
+            }
+            .ticket-id {
+                font-size: 24px;
+                font-weight: 900;
+                margin-bottom: 5px;
+                letter-spacing: 1px;
+            }
+            img { 
+                width: 150px; 
+                height: 150px; 
+                margin: 5px 0;
+            }
+            .customer-name {
+                font-size: 16px;
+                font-weight: bold;
+                margin-top: 5px;
+            }
+            .customer-phone {
+                font-size: 14px;
+                margin-top: 2px;
+            }
+            @media print {
+                @page { margin: 0; }
+                body { height: auto; padding: 5px; } 
+            }
+        </style>
+    </head>
+    <body>
+        <div class="ticket-id">#{TicketId}</div>
+        
+        <img src="{QrSrc}" />
+        <div class="customer-name">{CustomerName}</div>
+        <div class="customer-phone">{CustomerPhone}</div>
+
+        <script>
+            window.onload = function() {
+                setTimeout(function() {
+                    window.print();
+                    window.close();
+                }, 100);
+            };
+        </script>
+    </body>
+</html>

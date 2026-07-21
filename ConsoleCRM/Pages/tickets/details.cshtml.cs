@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using ConsoleCRM.Data;
 using ConsoleCRM.Models;
+using QRCoder;
 
 namespace ConsoleCRM.Pages.tickets
 {
@@ -18,6 +19,7 @@ namespace ConsoleCRM.Pages.tickets
         }
 
         public Ticket Ticket { get; set; } = default!;
+        public string QrCodeImage { get; set; } = string.Empty;
 
         public async Task<IActionResult> OnGetAsync(int? id)
         {
@@ -33,6 +35,18 @@ namespace ConsoleCRM.Pages.tickets
             if (ticket == null) return NotFound();
             
             Ticket = ticket;
+            string qrPayload = $"TICKET-{ticket.Id:D8}";
+
+            using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+            {
+                QRCodeData qrCodeData = qrGenerator.CreateQrCode(qrPayload, QRCodeGenerator.ECCLevel.Q);
+                using (PngByteQRCode qrCode = new PngByteQRCode(qrCodeData))
+                {
+                    byte[] qrCodeBytes = qrCode.GetGraphic(5); 
+                    QrCodeImage = $"data:image/png;base64,{Convert.ToBase64String(qrCodeBytes)}";
+                }
+            }
+
             return Page();
         }
     }

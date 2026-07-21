@@ -95,19 +95,24 @@
         <div class="w-100 w-60-l ph3 mb4">
             <div class="bg-white pa4 br3 shadow-4 h-100 flex flex-column">
                 <h3 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">Repair Information</h3>
-                
-                <div class="mb4">
-                    <span class="gray b db mb2">Assigned Technician:</span>
-                    @if (Model.Ticket.AssignedTech != null)
-                    {
-                        <span class="f6 b br-pill ph3 pv1 bg-lightest-blue dark-blue dib">
-                            @Model.Ticket.AssignedTech.Name @Model.Ticket.AssignedTech.Surname
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="f6 i gray">Unassigned</span>
-                    }
+                <div class="flex flex-wrap flex-nowrap-ns justify-between items-start mb4">
+                    <div class="w-100 flex-auto pr4-ns">
+                        <span class="gray b db mb2">Assigned Technician:</span>
+                        @if (Model.Ticket.AssignedTech != null)
+                        {
+                            <span class="f6 b br-pill ph3 pv1 bg-lightest-blue dark-blue dib">
+                                @Model.Ticket.AssignedTech.Name @Model.Ticket.AssignedTech.Surname
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="f6 i gray">Unassigned</span>
+                        }
+                    </div>
+
+                    <div class="flex-none flex flex-column items-center mt0-ns">
+                        <img id="qr-code-img" src="@Model.QrCodeImage"  alt="Ticket QR Code" class="bg-white pointer dim" style="width: 100px; height: 100px;" onclick="printQrOnly();" title="Click to print" />
+                    </div>
                 </div>
 
                 <div class="mb4">
@@ -134,3 +139,33 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        async function printQrOnly() {
+            const qrImageSrc = document.getElementById('qr-code-img').src;
+            const ticketId = '@Model.Ticket.Id.ToString("D4")';
+            const customerName = `@Model.Ticket.Customer?.Name @Model.Ticket.Customer?.Surname`;
+            const customerPhone = `@Model.Ticket.Customer?.PhoneNumber`;
+
+            try {
+                const response = await fetch('/templates/qr-tag.html');
+                let htmlTemplate = await response.text();
+
+                htmlTemplate = htmlTemplate
+                    .replaceAll('{TicketId}', ticketId)
+                    .replace('{QrSrc}', qrImageSrc)
+                    .replace('{CustomerName}', customerName.trim())
+                    .replace('{CustomerPhone}', customerPhone);
+
+                const printWindow = window.open('', '_blank', 'width=400,height=400');
+                printWindow.document.write(htmlTemplate);
+                printWindow.document.close();
+
+            } catch (error) {
+                console.error("Failed to load the print template:", error);
+                alert("Could not load the print label template.");
+            }
+        }
+    </script>
+}

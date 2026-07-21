@@ -21,11 +21,22 @@
                 
                 <form method="post" id="invoiceForm">
                     <h2 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">1. Link Ticket</h2>
-                    <select
-                        class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 mb4 transition-colors"
-                        asp-for="TicketId" asp-items="Model.OpenTickets" required>
-                        <option value="">Select a Ticket</option>
-                    </select>
+                    <div class="flex items-end mb4">
+                        <div class="w-70 pr2">
+                            <label class="f6 b db mb2 tertiary">Select Manually</label>
+                            <select id="ticketSelect"
+                                class="drop-down pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors"
+                                asp-for="TicketId" asp-items="Model.OpenTickets" required>
+                                <option value="">Select a Ticket</option>
+                            </select>
+                        </div>
+                        <div class="w-30">
+                            <label class="f6 b db mb2 tertiary">Or Scan QR</label>
+                            <input type="text" id="scanInput" placeholder="Scan here..."
+                                   class="pa2 input-reset ba b--black-20 hover-b--primary focus-b--primary w-100 br2 transition-colors"
+                                   onkeypress="handleScan(event)" />
+                        </div>
+                    </div>
 
                     <h2 class="f4 mt0 mb3 pb2 bb b--black-10 tertiary">2. Add Labor / Services</h2>
                     <div class="flex items-end mb4">
@@ -243,6 +254,28 @@
         
             if (document.getElementById('receiptTableBody').children.length === 1) {
                 document.getElementById('emptyRow').style.display = 'table-row';
+            }
+        }
+
+        function handleScan(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                let input = document.getElementById('scanInput');
+                let scanValue = input.value.trim().toUpperCase();
+                let parsedId = parseInt(scanValue.replace('TICKET-', ''), 15);
+                let select = document.getElementById('ticketSelect');   
+                let optionExists = Array.from(select.options).some(opt => opt.value == parsedId);
+
+                if (optionExists) {
+                    select.value = parsedId;
+                    
+                    input.classList.add('bg-washed-green');
+                    setTimeout(() => input.classList.remove('bg-washed-green'), 300);
+                } else {
+                    alert('Ticket not found! It may already be invoiced, closed, or the ID is incorrect.');
+                }
+
+                input.value = ''; 
             }
         }
 
