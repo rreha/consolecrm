@@ -146,7 +146,7 @@ namespace ConsoleCRM.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TicketId")
+                    b.Property<int?>("TicketId")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("TotalAmount")
@@ -388,9 +388,7 @@ namespace ConsoleCRM.Migrations
                 {
                     b.HasOne("ConsoleCRM.Models.Ticket", "Ticket")
                         .WithOne("Invoice")
-                        .HasForeignKey("ConsoleCRM.Models.Invoice", "TicketId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ConsoleCRM.Models.Invoice", "TicketId");
 
                     b.Navigation("Ticket");
                 });

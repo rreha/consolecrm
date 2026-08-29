@@ -62,7 +62,7 @@
                     @Model.Invoice.Status.ToString().ToUpper()
                 </div>
                 <div class="gray f6">Date: @Model.Invoice.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</div>
-                <div class="gray f6">Ticket ID: #@Model.Invoice.TicketId.ToString("D4")</div>
+                <div class="gray f6">Ticket ID: @(Model.Invoice.TicketId.HasValue ? $"#{Model.Invoice.TicketId.Value:D4}" : "Retail Sale")</div>
             </div>
         </div>
 

@@ -43,12 +43,11 @@ namespace ConsoleCRM.Pages.invoices
             if (!string.IsNullOrEmpty(SearchString))
             {
                 var searchLower = SearchString.ToLower();
-                
                 var searchId = searchLower.Replace("inv-", "").Trim();
 
                 invoiceQuery = invoiceQuery.Where(i => 
                     i.Id.ToString().Contains(searchId) ||
-                    i.TicketId.ToString().Contains(searchLower) ||
+                    (i.TicketId.HasValue && i.TicketId.Value.ToString().Contains(searchLower)) ||
                     (i.Ticket != null && i.Ticket.Customer != null && (
                         i.Ticket.Customer.Name.ToLower().Contains(searchLower) || 
                         i.Ticket.Customer.Surname!.ToLower().Contains(searchLower)

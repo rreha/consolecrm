@@ -121,7 +121,7 @@
         </div>
 
         <div class="mt5">
-            <h2 class="f4 mt0 mb4 pb2 bb b--black-10 tertiary">Create Employee Account</h2>
+            <h2 id="create-employee" class="f4 mt0 mb4 pb2 bb b--black-10 tertiary">Create Employee Account</h2>
 
             <form method="post" asp-page-handler="CreateUser" class="mw7">
                 <div class="flex flex-wrap nl2 nr2 mb3">
@@ -176,7 +176,7 @@
         </div>
 
         <div class="mt5">
-            <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Manage Platforms</h2>
+            <h2 id="manage-platforms" class="f4 mb4 pb2 bb b--black-10 tertiary">Manage Platforms</h2>
 
             <div class="mb4 flex flex-wrap gap-2">
                 @foreach(var platform in Model.ExistingPlatforms) {
@@ -213,7 +213,7 @@
         </div>
 
         <div class="mt5">
-            <h2 class="f4 mb4 pb2 bb b--black-10 tertiary">Manage Service Rates</h2>
+            <h2 id="manage-service" class="f4 mb4 pb2 bb b--black-10 tertiary">Manage Service Rates</h2>
 
             <div class="mb4 flex flex-wrap gap-2 items-start">
                 @foreach(var rate in Model.ExistingServiceRates) {

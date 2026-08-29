@@ -80,7 +80,7 @@
 
                         <tr class="stripe-dark hover-bg-near-white transition-colors">
                             <td class="pa3 bb b--black-10 b">INV-@item.Id.ToString("D4")</td>
-                            <td class="pa3 bb b--black-10">#@item.TicketId.ToString("D4")</td>
+                            <td class="pa3 bb b--black-10">@(item.TicketId.HasValue ? $"#{item.TicketId.Value:D4}" : "Retail Sale")</td>
                             <td class="pa3 bb b--black-10">@item.Ticket?.Customer?.Name @item.Ticket?.Customer?.Surname</td>
                             <td class="pa3 bb b--black-10 gray">@item.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
                             <td class="pa3 bb b--black-10 tc">

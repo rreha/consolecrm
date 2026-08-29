@@ -22,7 +22,7 @@ namespace ConsoleCRM.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? PaidAt { get; set; }
 
-        public int TicketId { get; set; }
+        public int? TicketId { get; set; }
         [ForeignKey("TicketId")]
         public Ticket? Ticket { get; set; }
 

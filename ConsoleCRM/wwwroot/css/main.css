@@ -95,3 +95,7 @@ body, .sans-serif {
     background-size: 1rem;
     padding-right: 2.5rem !important;
 }
+
+.dim:focus:not(:hover) {
+    opacity: 1 !important;
+}

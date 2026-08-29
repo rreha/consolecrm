@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{PartName}</title>
+        <link rel="stylesheet" href="/css/main.css" />
+        
+        <style>
+            body { 
+                font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                display: flex; 
+                flex-direction: column; 
+                justify-content: center; 
+                align-items: center; 
+                text-align: center;
+                height: 100vh; 
+                margin: 0; 
+                padding: 10px;
+                box-sizing: border-box;
+            }
+            .part-name {
+                font-size: 16px;
+                font-weight: bold;
+                margin-bottom: 5px;
+            }
+            .part-sku {
+                font-size: 14px;
+                letter-spacing: 1px;
+                color: #555;
+                margin-bottom: 5px;
+            }
+            img { 
+                width: 150px; 
+                height: 150px; 
+                margin: 5px 0;
+            }
+            .part-price {
+                font-size: 18px;
+                font-weight: 900;
+                margin-top: 5px;
+            }
+            
+            @media print {
+                @page { margin: 0; }
+                body { height: auto; padding: 5px; } 
+            }
+        </style>
+    </head>
+    <body>
+        <div class="part-name txt">{PartName}</div>
+        <div class="part-sku">SKU: {Sku}</div>
+        
+        <img src="{QrSrc}" />
+        
+        <div class="part-price">{Price}</div>
+
+        <script>
+            window.onload = function() {
+                setTimeout(function() {
+                    window.print();
+                    window.close();
+                }, 150);
+            };
+        </script>
+    </body>
+</html>

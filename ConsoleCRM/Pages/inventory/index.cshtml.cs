@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using ConsoleCRM.Data;
 using ConsoleCRM.Models;
 using Microsoft.AspNetCore.Mvc;
+using QRCoder;
 
 namespace ConsoleCRM.Pages.inventory
 {
@@ -19,6 +20,8 @@ namespace ConsoleCRM.Pages.inventory
 
         public IList<Models.Inventory> InventoryItems { get; set; } = default!;
         public string CurrencySymbol { get; set; } = "$";
+        
+        public Dictionary<int, string> QrCodes { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
         public string? SearchString { get; set; }
@@ -65,6 +68,24 @@ namespace ConsoleCRM.Pages.inventory
                 .Skip((PageIndex - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
+
+            foreach (var item in InventoryItems)
+            {
+                QrCodes[item.Id] = GenerateQrCodeBase64(item.SKU);
+            }
+        }
+
+        private string GenerateQrCodeBase64(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+
+            using QRCodeGenerator qrGenerator = new QRCodeGenerator();
+            using QRCodeData qrCodeData = qrGenerator.CreateQrCode(text, QRCodeGenerator.ECCLevel.Q);
+            
+            using PngByteQRCode qrCode = new PngByteQRCode(qrCodeData);
+            byte[] qrCodeImage = qrCode.GetGraphic(20);
+            
+            return $"data:image/png;base64,{Convert.ToBase64String(qrCodeImage)}";
         }
     }
 }

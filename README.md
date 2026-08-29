@@ -25,12 +25,13 @@ ConsoleCRM/
 │   ├── customers/        # Customer management pages
 │   ├── inventory/        # Inventory management pages
 │   ├── invoices/         # Invoice management pages
+│   ├── pos/              # Point of Sale system for quick retail transactions
 │   ├── Shared/           # SVGs/validation JS'es
 │   ├── tickets/          # Repair ticket pages
 │   └── tracking/         # Repair ticket tracking page for customers
 ├── Data/                 # Database context and initializer
 ├── Migrations/           # Entity Framework migrations
-├── wwwroot/              # Static files (Images, Foınts, JS, CSS, Uploads)
+├── wwwroot/              # Static files (Images, Fonts, JS, CSS, Uploads, ...)
 ├── Program.cs            # Application startup configuration
 └── appsettings.json      # Configuration file
 ```
@@ -54,6 +55,7 @@ ConsoleCRM/
 - .NET 8 SDK
 - Microsoft.EntityFrameworkCore
 - Npgsql.EntityFrameworkCore.PostgreSQL
+- Magick.NET-Q8-AnyCPU
 - Visual Studio Code or Visual Studio 2022
 
 ## Getting Started
@@ -68,7 +70,7 @@ cd consolecrm
 Export your PostgreSQL connection string with credentials:
 
 ```bash
-export ConnectionStrings__DefaultConnection="Host=YOUR_IP_HERE;Database=ConsoleCRM;Username=YOUR_USERNAME_HERE;Password=YOUR_PASSWORD_HERE"
+export ConnectionStrings__DefaultConnection="Host=YOUR_IP_HERE;Port=YOUR_PORT_HERE;Database=ConsoleCRM;Username=YOUR_USERNAME_HERE;Password=YOUR_PASSWORD_HERE"
 ```
 
 ### 3. Restore Dependencies
@@ -94,14 +96,29 @@ dotnet run
 
 - Navigate to `/login` to access the login page
 
+### Dashboard
 <img src="Screenshots/001.png" alt="Dashboard page" width="600"/><br>
 <img src="Screenshots/002.png" alt="Dashboard page" width="600"/><br>
+
+- Overview of active repairs, stocks and recent activity
+- Quick action command center for fast navigation
+- Visual charting of repair trends and platform statistics
+
+### Point of Sale (Quick Retail Sale)
+<img src="Screenshots/002_.png" alt="POS page" width="600"/><br>
+
+- Fast checkout system for walk-in retail sales without needing to create a customer profile or repair ticket
+- QR code scanner integration for rapid item entry
+- Manual item lookup with real-time stock validation
+- Dynamic cart preview with automatic tax calculation and grand totals
+- Automatically deducts sold items from inventory and instantly generates a paid receipt
 
 ### Support Tickets
 <img src="Screenshots/003.png" alt="Tickets page" width="600"/><br>
 
 - Open new support requests with photo attachments
 - View ticket status and details
+- Dynamic QR code generation with one click thermal label printing
 - Use ticket photo functionality for visual documentation
 - Mark tickets as resolved
 
@@ -112,6 +129,15 @@ dotnet run
 - Break down invoice totals by service/product
 - Monitor invoice payment status
 - Access comprehensive invoice information
+
+### Inventory Management
+<img src="Screenshots/005_.png" alt="Inventory page" width="600"/><br>
+
+- Track parts, SKUs, and stock levels across different hardware platforms
+- Dynamic QR code generation with one-click thermal label printing
+- Color-coded stock status indicators (Low Stock and Out of Stock warnings)
+- Advanced search by SKU, part name, or platform with built-in pagination
+- Track both wholesale cost and retail pricing for Point of Sale (POS) integration
 
 ### Customer Management
 <img src="Screenshots/005.png" alt="Customers page" width="600"/><br>
@@ -132,6 +158,7 @@ dotnet run
 <img src="Screenshots/007.png" alt="Admin page" width="600"/><br>
 <img src="Screenshots/008.png" alt="Admin page" width="600"/><br>
 <img src="Screenshots/009.png" alt="Admin page" width="600"/><br>
+
 - Configure shop-wide settings and preferences
 - International phone number masking with libphonenumber-js
 

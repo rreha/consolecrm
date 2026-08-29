@@ -110,13 +110,22 @@
                                 @Model.CurrencySymbol@item.RetailPrice.ToString("0.00")
                             </td>
                             <td class="pa3 bb b--black-10 tr">
-                                <a href="/inventory/edit?id=@item.Id"
-                                       class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4 mr1">
-                                    <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <use href="#icon-edit"></use>
-                                    </svg>
-                                    Edit
-                                </a>
+                                <div class="flex items-center justify-end">                            
+                                    <a href="/inventory/edit?id=@item.Id"
+                                        class="f6 link dim smooth-dim br2 ph3 pv2 inline-flex items-center white bg-secondary shadow-4 mr3">
+                                        <svg class="w1 h1 mr2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <use href="#icon-edit"></use>
+                                        </svg>
+                                        Edit
+                                    </a>
+
+                                    <button type="button" 
+                                            title="Click to Print"
+                                            onclick="printInventoryBarcode('@item.PartName', '@item.SKU', '@Model.CurrencySymbol@item.RetailPrice.ToString("0.00")', '@Model.QrCodes[item.Id]')"
+                                            class="bg-transparent ba b--transparent pointer dim pa0 flex items-center">
+                                        <img src="@Model.QrCodes[item.Id]" alt="QR Code for @item.SKU" class="w2 h2" />
+                                    </button>  
+                                </div>
                             </td>
                         </tr>
                     }
@@ -170,3 +179,28 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        async function printInventoryBarcode(partName, sku, price, qrSrc) {
+            try {
+                const response = await fetch('/templates/qr-item.html');
+                let htmlTemplate = await response.text();
+
+                htmlTemplate = htmlTemplate
+                    .replaceAll('{PartName}', partName)
+                    .replaceAll('{Sku}', sku)
+                    .replaceAll('{Price}', price)
+                    .replaceAll('{QrSrc}', qrSrc);
+
+                const printWindow = window.open('', '_blank', 'width=400,height=400');
+                printWindow.document.write(htmlTemplate);
+                printWindow.document.close();
+
+            } catch (error) {
+                console.error("Failed to load inventory print template:", error);
+                alert("Could not generate barcode label.");
+            }
+        }
+    </script>
+}

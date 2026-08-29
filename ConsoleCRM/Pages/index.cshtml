@@ -27,6 +27,79 @@
         </div>
     </div>
 
+    <div class="flex flex-wrap mb4 mt3">
+    <div class="relative" id="newActionDropdown">
+        
+        <button type="button" onclick="toggleNewMenu()" class="f5 b br2 ph4 pv3 inline-flex items-center white bg-primary shadow-4 bn pointer dim smooth-dim mr3 mb3">
+            <svg class="w1 h1 mr2"><use href="#icon-add"></use></svg>
+            Create New...
+            <svg class="w1 h1 ml2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9"></polyline>
+        </button>
+
+        <div id="newMenuBox" class="absolute left-0 mt1 w5 bg-white br2 shadow-4 z-999 dn overflow-hidden">
+            <a href="/tickets/create" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors">
+                    <div class="flex items-center">
+                        <svg class="w1 h1 mr2"><use href="#icon-ticket"></use></svg>
+                        New Ticket
+                    </div>
+                </a>
+                
+                <a href="/customers/create" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors bt b--black-05">
+                    <div class="flex items-center">
+                        <svg class="w1 h1 mr2"><use href="#icon-person"></use></svg>
+                        New Customer
+                    </div>
+                </a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                {
+                    <a href="/invoices/create" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors bt b--black-05">
+                        <div class="flex items-center">
+                            <svg class="w1 h1 mr2"><use href="#icon-receipt"></use></svg>
+                            New Invoice
+                        </div>
+                    </a>
+
+                    <a href="/inventory/create" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors bt b--black-05">
+                        <div class="flex items-center">
+                            <svg class="w1 h1 mr2"><use href="#icon-box"></use></svg>
+                            New Item
+                        </div>
+                    </a>
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="/admin/settings#manage-platforms" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors bt b--black-05">
+                        <div class="flex items-center">
+                            <svg class="w1 h1 mr2"><use href="#icon-layer"></use></svg>
+                            New Platform
+                        </div>
+                    </a>
+                    
+                    <a href="/admin/settings#manage-service" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors bt b--black-05">
+                        <div class="flex items-center">
+                            <svg class="w1 h1 mr2"><use href="#icon-wrench"></use></svg>
+                            New Service
+                        </div>
+                    </a>
+                    
+                    <a href="/admin/settings#create-employee" class="db link ph3 pv3 tertiary hover-bg-near-white hover-primary transition-colors bt b--black-05">
+                        <div class="flex items-center">
+                            <svg class="w1 h1 mr2"><use href="#icon-person-support"></use></svg>
+                            New Employee
+                        </div>
+                    </a>
+                }
+        </div>
+    </div>
+        <a href="/pos" class="f5 b link dim smooth-dim br2 ph4 pv3 inline-flex items-center white bg-primary shadow-4 mb3">
+            <svg class="w1 h1 mr2"><use href="#icon-receipt"></use></svg>
+            Quick Retail Sale
+        </a>
+    </div>
+
     <div class="flex flex-wrap nl2 nr2 mb4">
         
         <div class="w-100 w-25-l ph2 mb3">
@@ -188,6 +261,22 @@
 
 @section Scripts {
     <script src="~/js/chart.js" asp-append-version="true"></script>
+
+    <script>
+        function toggleNewMenu() {
+            const menu = document.getElementById('newMenuBox');
+            menu.classList.toggle('dn');
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('newActionDropdown');
+            const menu = document.getElementById('newMenuBox');
+            
+            if (dropdown && !dropdown.contains(event.target)) {
+                menu.classList.add('dn');
+            }
+        });
+    </script>
 
     @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
     {
